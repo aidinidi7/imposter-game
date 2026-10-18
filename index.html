@@ -88,6 +88,11 @@
             <input id="imposter-hint" type="checkbox">
             <span>Imposter sieht die Kategorie</span>
           </label>
+
+          <label class="toggle">
+            <input id="imposter-helpword" type="checkbox">
+            <span>Imposter bekommt ein Hilfswort</span>
+          </label>
         </div>
 
         <div class="field">
@@ -148,6 +153,7 @@
           <div class="card-face card-back" aria-live="polite">
             <span id="card-category" class="label"></span>
             <span id="card-word" class="card-word"></span>
+            <span id="card-helpword" class="card-helpword" hidden></span>
           </div>
         </div>
       </div>
@@ -158,6 +164,7 @@
         <span class="solution-divider reveal-2" aria-hidden="true"></span>
         <span class="label reveal-2">Imposter</span>
         <span id="solution-imposter" class="solution-imposter reveal-2"></span>
+        <span id="solution-helpword" class="card-helpword reveal-2" hidden></span>
       </div>
 
       <div class="actions">

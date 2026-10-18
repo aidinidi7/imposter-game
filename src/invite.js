@@ -10,12 +10,16 @@ export function randomRoomCode() {
   return String(1000 + Math.floor(Math.random() * 9000));
 }
 
-export function buildInviteUrl({ roomCode, playerCount, categories, showHintToImposter }, location = window.location) {
+export function buildInviteUrl(
+  { roomCode, playerCount, categories, showHintToImposter, showHelpWordToImposter },
+  location = window.location,
+) {
   const params = new URLSearchParams({
     r: roomCode,
     n: String(playerCount),
     c: categories.join("."),
     h: showHintToImposter ? "1" : "0",
+    w: showHelpWordToImposter ? "1" : "0",
   });
   return `${location.origin}${location.pathname}#${params}`;
 }
@@ -31,5 +35,6 @@ export function parseInvite(hash) {
     playerCount,
     categories: params.get("c")?.split(".").filter(Boolean) ?? null,
     showHintToImposter: params.get("h") === "1",
+    showHelpWordToImposter: params.get("w") === "1",
   };
 }

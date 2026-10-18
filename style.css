@@ -395,6 +395,16 @@ button:focus-visible, .input:focus-visible { outline: 2px solid var(--accent); o
 
 .solution-divider { width: 40px; height: 1px; background: var(--border); margin: 6px 0; }
 .solution-imposter { color: var(--danger); font-size: 32px; font-weight: 700; line-height: 1.1; }
+
+/* Hilfswort fuer den Imposter: dezent unter dem Wort */
+.card-helpword {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+}
+.card-helpword strong { color: var(--text); font-size: 22px; font-weight: 600; }
 .solution:not([hidden]) .reveal-1 { animation: rise 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 .solution:not([hidden]) .reveal-2 { animation: rise 0.45s 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 

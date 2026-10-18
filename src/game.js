@@ -43,12 +43,19 @@ export function categoryKey(categoryIds) {
   return [...categoryIds].sort().join(",");
 }
 
-/** Woerter der gewaehlten Kategorien, immer in der festen Reihenfolge der Kategorienliste. */
-export function buildWordPool(allCategories, selectedIds) {
+/**
+ * Woerter der gewaehlten Kategorien, immer in der festen Reihenfolge der Kategorienliste.
+ * helpWords: { Wort: Hilfswort } fuer den Imposter, fehlende Eintraege bleiben null.
+ */
+export function buildWordPool(allCategories, selectedIds, helpWords = {}) {
   const selected = new Set(selectedIds);
   return allCategories
     .filter((category) => selected.has(category.id))
-    .flatMap((category) => category.words.map((word) => ({ word, category: category.name })));
+    .flatMap((category) => category.words.map((word) => ({
+      word,
+      category: category.name,
+      helpWord: helpWords[word] ?? null,
+    })));
 }
 
 /** Alles, was auf allen Handys gleich sein muss, als ein String. */
@@ -74,7 +81,7 @@ export function createRound(settings, words) {
   // Startspieler komplett zufaellig, auch der Imposter kann anfangen. Waere er ausgeschlossen,
   // koennte man daraus schliessen, dass der Startspieler sicher unschuldig ist.
   const starter = randomInt(rand, playerCount) + 1;
-  return { round, word: entry.word, category: entry.category, imposter, starter };
+  return { round, word: entry.word, category: entry.category, helpWord: entry.helpWord, imposter, starter };
 }
 
 // Ohne leicht verwechselbare Zeichen wie 0/O, 1/I, 2/Z, 5/S, 8/B.
@@ -95,13 +102,15 @@ export function checkCode(settings) {
 }
 
 /** Was ein bestimmter Spieler in dieser Runde zu sehen bekommt. */
-export function roleFor(roundInfo, playerNumber, { showHintToImposter }) {
+export function roleFor(roundInfo, playerNumber, { showHintToImposter, showHelpWordToImposter }) {
   if (playerNumber === roundInfo.imposter) {
     return {
       isImposter: true,
       word: null,
       category: showHintToImposter ? roundInfo.category : null,
+      helpWord: showHelpWordToImposter ? roundInfo.helpWord : null,
     };
   }
-  return { isImposter: false, word: roundInfo.word, category: roundInfo.category };
+  // Das Hilfswort bekommt nur der Imposter.
+  return { isImposter: false, word: roundInfo.word, category: roundInfo.category, helpWord: null };
 }

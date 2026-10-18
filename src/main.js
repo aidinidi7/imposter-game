@@ -1,5 +1,6 @@
 // Einstiegspunkt: verbindet Logik, Speicher und UI.
 import { CATEGORIES, DEFAULT_CATEGORY_IDS, WORDLIST_VERSION } from "./words.js";
+import { HELP_WORDS } from "./helpwords.js";
 import {
   buildWordPool, categoryKey, checkCode, createRound, normalizeRoomCode, roleFor,
   validateRoom, validateSetup,
@@ -92,13 +93,18 @@ function update(nextState) {
 
 function renderGame() {
   const settings = { ...state, version: WORDLIST_VERSION };
-  const roundInfo = createRound(settings, buildWordPool(CATEGORIES, state.categories));
+  const roundInfo = createRound(settings, buildWordPool(CATEGORIES, state.categories, HELP_WORDS));
   ui.showGame({
     ...state,
     role: roleFor(roundInfo, state.playerNumber, state),
     starter: roundInfo.starter,
     check: checkCode(settings),
-    solution: { word: roundInfo.word, imposter: roundInfo.imposter },
+    solution: {
+      word: roundInfo.word,
+      imposter: roundInfo.imposter,
+      // In der Aufloesung nur zeigen, wenn Hilfswoerter in dieser Runde an waren.
+      helpWord: state.showHelpWordToImposter ? roundInfo.helpWord : null,
+    },
     version: WORDLIST_VERSION,
   });
   keepScreenOn(true);
@@ -113,6 +119,15 @@ function start() {
     if (!isSameRoom(state, room) && !validateRoom(room)) {
       ui.showSetup({ ...room, playerNumber: null }, { compact: true });
       return;
+    }
+    if (state && isSameRoom(state, room)) {
+      // Gleicher Raum: Runde behalten, aber die Imposter-Hilfen vom Gastgeber uebernehmen.
+      state = {
+        ...state,
+        showHintToImposter: room.showHintToImposter,
+        showHelpWordToImposter: room.showHelpWordToImposter,
+      };
+      saveState(state);
     }
   }
   if (state && !validateSetup(normalizeSettings(state))) {

@@ -53,6 +53,7 @@ export function createUi({
     themePicker: $("theme-picker"),
     wordCount: $("word-count"),
     hint: $("imposter-hint"),
+    helpWord: $("imposter-helpword"),
     error: $("setup-error"),
     info: $("setup-info"),
     metaRoom: $("meta-room"),
@@ -67,6 +68,8 @@ export function createUi({
     resolve: $("btn-resolve"),
     card: $("card"),
     cardCategory: $("card-category"),
+    cardHelpWord: $("card-helpword"),
+    solutionHelpWord: $("solution-helpword"),
     cardWord: $("card-word"),
   };
 
@@ -128,7 +131,8 @@ export function createUi({
       `${count} ${count === 1 ? "Kategorie" : "Kategorien"}`,
       `${wordTotal()} Wörter`,
     ];
-    if (el.hint.checked) parts.push("mit Hinweis");
+    if (el.hint.checked) parts.push("Kategorie sichtbar");
+    if (el.helpWord.checked) parts.push("mit Hilfswort");
     el.summaryCode.textContent = el.roomCode.value;
     el.summaryDetails.textContent = parts.join(", ");
   }
@@ -147,7 +151,20 @@ export function createUi({
       // Reihenfolge wie in der Kategorienliste, nicht wie angetippt.
       categories: selectedCategories().map((c) => c.id),
       showHintToImposter: el.hint.checked,
+      showHelpWordToImposter: el.helpWord.checked,
     };
+  }
+
+  /** Setzt "Hilfswort" (klein) und das Wort (gross) in ein Element, oder blendet es aus. */
+  function renderHelpWord(target, helpWord, label = "Hilfswort") {
+    target.hidden = !helpWord;
+    if (!helpWord) return;
+    const caption = document.createElement("span");
+    caption.className = "label";
+    caption.textContent = label;
+    const value = document.createElement("strong");
+    value.textContent = helpWord;
+    target.replaceChildren(caption, value);
   }
 
   el.form.querySelectorAll("[data-step]").forEach((button) => {
@@ -279,6 +296,7 @@ export function createUi({
     showSetup(state, { compact = false } = {}) {
       el.roomCode.value = state?.roomCode ?? "";
       el.hint.checked = state?.showHintToImposter ?? false;
+      el.helpWord.checked = state?.showHelpWordToImposter ?? false;
       draft.playerCount = state?.playerCount ?? 4;
       draft.playerNumber = state?.playerNumber ?? null;
       draft.categories = new Set(state?.categories ?? defaults.categories);
@@ -324,6 +342,7 @@ export function createUi({
       el.solutionImposter.textContent = solution.imposter === playerNumber
         ? "Du"
         : `Spieler ${solution.imposter}`;
+      renderHelpWord(el.solutionHelpWord, solution.helpWord, "Hilfswort war");
 
       el.card.classList.toggle("is-imposter", role.isImposter);
       el.cardWord.textContent = role.isImposter ? "Imposter" : role.word;
@@ -331,6 +350,7 @@ export function createUi({
         ? (role.isImposter ? `Kategorie: ${role.category}` : role.category)
         : "";
       el.cardCategory.hidden = !role.category;
+      renderHelpWord(el.cardHelpWord, role.helpWord);
 
       setResolved(false);
       showScreen(el.game);

@@ -20,6 +20,7 @@ const FILES = [
   "src/storage.js",
   "src/ui.js",
   "src/wakelock.js",
+  "src/helpwords.js",
 ];
 
 self.addEventListener("install", (event) => {
