@@ -43,6 +43,18 @@
 *, *::before, *::after { box-sizing: border-box; }
 
 html, body { margin: 0; min-height: 100%; }
+html { background: var(--bg); overscroll-behavior: none; }
+
+/* Fester Streifen hinter der Statusleiste. Ohne ihn zeichnet iOS den oberen Rand der Seite
+   unscharf, und beim Scrollen liefe der Inhalt hinter der Uhr durch. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 2;
+  height: env(safe-area-inset-top);
+  background: var(--bg);
+}
 
 body {
   background: var(--bg);
@@ -321,6 +333,13 @@ button:disabled { cursor: default; opacity: 0.8; }
 .actions .ghost { padding-inline: 6px; }
 .actions .wide { grid-column: 1 / -1; }
 
+/* Der Spielscreen passt auf eine Seite und bleibt stehen. Nur auf sehr niedrigen Bildschirmen
+   (Querformat, kleines Handy im Browser) darf man scrollen, damit nichts abgeschnitten wird. */
+@media (min-height: 640px) {
+  html:has(#screen-game:not([hidden])) { overflow: hidden; }
+  .app:has(#screen-game:not([hidden])) { touch-action: pinch-zoom; }
+}
+
 /* Karte: Pixel verdecken das Wort und loesen sich beim Gedrueckthalten auf */
 
 .card {
@@ -406,9 +425,14 @@ button:disabled { cursor: default; opacity: 0.8; }
 
 /* Kleine Handys: Karte und Aufloesung ohne Scrollen */
 @media (max-height: 700px) {
-  .card, .panel { min-height: 260px; }
-  .solution .crew { margin: 8px 0 2px; }
-  .solution .card-helpword { margin-top: 4px; }
+  #screen-game { gap: 14px; }
+  .card, .panel { min-height: 240px; }
+  .panel { gap: 4px; padding-block: 8px; }
+  .solution .card-word { font-size: clamp(24px, calc(190cqi / var(--chars, 12)), 48px); }
+  .solution .crew { margin: 6px 0 2px; }
+  .solution-imposter { font-size: 34px; }
+  .solution .card-helpword { margin-top: 2px; gap: 0; }
+  .solution .card-helpword strong { font-size: 28px; }
 }
 
 /* Dialoge */
