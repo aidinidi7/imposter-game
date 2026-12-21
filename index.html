@@ -150,9 +150,21 @@
         <span>Du bist ab der nächsten Runde dabei.</span>
       </div>
 
+      <div id="online-voting" class="voting" hidden>
+        <h2 class="voting-title">Wer ist der Imposter?</h2>
+        <div id="online-candidates" class="vote-list"></div>
+        <button id="btn-lock" type="button" class="primary">Einloggen</button>
+      </div>
+
+      <div id="online-tally" class="panel" hidden>
+        <span id="online-tally-label" class="card-label"></span>
+        <span id="online-tally-word" class="card-word"></span>
+        <ul id="online-tally-list" class="tally"></ul>
+      </div>
+
       <div id="online-solution" class="panel solution" hidden>
         <div id="online-crew" class="crew reveal-2" aria-hidden="true"></div>
-        <span class="card-label reveal-2">Imposter</span>
+        <span id="online-result" class="card-label reveal-2"></span>
         <span id="online-imposter" class="card-word reveal-2"></span>
         <div id="online-word-group" class="word-group" hidden>
           <span class="card-label reveal-1">Das Wort war</span>
@@ -297,8 +309,7 @@
         <form id="round-form" method="dialog" class="stack">
           <label class="label" for="round-input">Zu Runde springen</label>
           <input id="round-input" class="input" type="number" inputmode="numeric" min="1" max="9999">
-          <p class="muted dialog-text">Nur nötig, wenn du später dazukommst oder dein Handy neu startest.
-            Danach sollte der Prüfcode bei allen gleich sein.</p>
+          <p class="muted dialog-text">Nur nötig, wenn du später dazukommst oder dein Handy neu startest.</p>
           <div class="actions">
             <button type="submit" value="cancel" class="ghost" formnovalidate>Abbrechen</button>
             <button type="submit" value="ok" class="primary">Übernehmen</button>
@@ -312,16 +323,12 @@
       <form method="dialog" class="stack">
         <h2 class="dialog-title">So funktioniert's</h2>
         <ol class="guide">
-          <li>Einer richtet den Raum ein und teilt den <strong>Einladungslink</strong>.
-            Oder er sagt den 4-stelligen Code an.</li>
-          <li>Jeder wählt seine <strong>Nummer</strong>, am besten im Uhrzeigersinn.
-            Keine Nummer doppelt.</li>
-          <li><strong>Karte gedrückt halten:</strong> Alle sehen dasselbe Wort, nur der
-            Imposter nicht.</li>
-          <li>Reihum ein passendes Wort sagen, dann abstimmen und <strong>auflösen</strong>.</li>
-          <li>Jeder tippt selbst auf <strong>Nächste Runde</strong>. Gleicher Prüfcode
-            heißt: alle sind synchron.</li>
+          <li>Einer hostet den Raum und teilt den <strong>Link</strong>.</li>
+          <li><strong>Karte gedrückt halten:</strong> Alle sehen dasselbe Wort, nur der Imposter nicht.</li>
+          <li>Reihum ein passendes Wort sagen.</li>
+          <li><strong>Abstimmen</strong> und auflösen.</li>
         </ol>
+        <p class="muted dialog-text">Ohne Internet: Alle geben denselben Code ein, jeder wählt eine eigene Nummer.</p>
         <button type="submit" value="ok" class="primary">Verstanden</button>
       </form>
     </dialog>

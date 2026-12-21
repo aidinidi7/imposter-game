@@ -288,17 +288,17 @@ test("Imposter verlässt den Raum, Name bleibt im Roster", () => equal(R3[uidByN
 
 ### Aufgabe 6: Abstimmung
 
-**Files:** Modify `src/online.js`, `src/online-ui.js`, `index.html`, `style.css`
+**Files:** Create `src/voting-ui.js`. Modify `src/online.js`, `src/online-ui.js`, `index.html`, `style.css`
 
 **Interfaces:**
-- Produces: `onlineUi.showVoting({ candidates: [{ uid, name }], lockedCount, total, hasLocked, isHost, connected })`
+- Produces: `showRound` bekommt `candidates`, `vote: { selected, hasLocked }` und `tally: { winnerName, rows }`; Anzeige in `src/voting-ui.js`
 
-- [ ] **Schritt 1:** Phase `voting`: Mitspieler ohne sich selbst, Auswahl änderbar bis "Einloggen", danach gesperrt. Zähler "2 von 4 eingeloggt". Die eigene Auswahl bleibt bis zum Einloggen nur auf dem Handy.
-- [ ] **Schritt 2:** "Auszählen" fragt nach, wenn Stimmen fehlen: "Es fehlen noch 2 Stimmen. Trotzdem auszählen?"
-- [ ] **Schritt 3:** Phase `counted`: `watchVotes` erst jetzt starten (vorher lehnt Firebase das Lesen ab) und beim Wechsel zurück zu `card` beenden. Klare Mehrheit zeigt "Gewählt: Ben" und den Host-Knopf "Auflösen" mit `outcome`. Gleichstand zeigt "Gleichstand" mit "Weiterspielen" und "Trotzdem auflösen" ohne `outcome`.
-- [ ] **Schritt 4:** Phase `imposter` zeigt nach einer eindeutigen Wahl "Imposter erwischt" oder "Imposter gewinnt". Wird eine Stimme abgelehnt, erscheint "Die Abstimmung ist schon vorbei."
-- [ ] **Schritt 5:** Mit drei Profilen prüfen: erwischt, entkommen, Gleichstand mit Weiterspielen (gleiches Wort, leere Abstimmung), Gleichstand mit Auflösen, unvollständig auszählen, während der Abstimmung neu laden, ohne Abstimmung auflösen.
-- [ ] **Schritt 6:** Git-Befehle nennen, Feedback abwarten.
+- [x] **Schritt 1:** Phase `voting`: Mitspieler ohne sich selbst, Auswahl änderbar bis "Einloggen", danach gesperrt. Zähler "2 von 4 eingeloggt". Die eigene Auswahl bleibt bis zum Einloggen nur auf dem Handy.
+- [x] **Schritt 2:** "Auszählen" fragt nach, wenn Stimmen fehlen: "Es fehlen noch 2 Stimmen. Trotzdem auszählen?"
+- [x] **Schritt 3:** Phase `counted`: `watchVotes` erst jetzt starten (vorher lehnt Firebase das Lesen ab) und beim Wechsel zurück zu `card` beenden. Klare Mehrheit zeigt "Gewählt: Ben" und den Host-Knopf "Auflösen" mit `outcome`. Gleichstand zeigt "Gleichstand" mit "Weiterspielen" und "Trotzdem auflösen" ohne `outcome`.
+- [x] **Schritt 4:** Phase `imposter` zeigt nach einer eindeutigen Wahl "Imposter erwischt" oder "Imposter gewinnt". Fehlt die eigene Stimme im Ergebnis, erscheint "Deine Stimme kam zu spät."
+- [x] **Schritt 5:** Mit drei Browser-Tabs prüfen: erwischt, entkommen, Gleichstand mit Weiterspielen (gleiches Wort, leere Abstimmung), Gleichstand mit Auflösen, unvollständig auszählen, während der Abstimmung neu laden, ohne Abstimmung auflösen.
+- [x] **Schritt 6:** Git-Befehle nennen, Feedback abwarten.
 
 ---
 

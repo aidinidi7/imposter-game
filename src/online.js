@@ -2,7 +2,8 @@
 import { createRound, MIN_PLAYERS, roleFor } from "./game.js";
 import { buildRoomUrl, isOnlineCode } from "./invite.js";
 import {
-  createRoster, nextGame, normalizeName, playerList, roundSettings, uidByNumber, validateName,
+  ballotId, createRoster, nextGame, normalizeName, playerList, resultFor, roundSettings, tallyVotes,
+  uidByNumber, validateName,
 } from "./room.js";
 import { shareLink } from "./share.js";
 import { loadOnline, saveOnline } from "./storage.js";
@@ -23,11 +24,21 @@ const errorText = (error) => ERROR_TEXTS[error.code] ?? ERROR_TEXTS.unavailable;
 const DISCONNECT_NOTICE_MS = 2500;
 
 const TOO_FEW_PLAYERS = `Ihr braucht mindestens ${MIN_PLAYERS} Leute.`;
+const VOTE_TOO_LATE = "Deine Stimme kam zu spät.";
 const DISCONNECTED = "Verbindung weg, ich versuche es weiter.";
 
-/** Knoepfe des Hosts pro Phase. id ist die Aktion fuer nextGame. */
+/** Knoepfe des Hosts pro Phase, nach dem Auszaehlen je nach Ergebnis. id ist die Aktion fuer nextGame. */
 const HOST_ACTIONS = {
-  card: [{ id: "resolve", label: "Auflösen", armedLabel: "Wirklich auflösen?", wide: true }],
+  card: [
+    { id: "resolve", label: "Auflösen", armedLabel: "Wirklich?" },
+    { id: "startVoting", label: "Abstimmen", primary: true },
+  ],
+  voting: [{ id: "count", label: "Auszählen", wide: true }],
+  chosen: [{ id: "resolve", label: "Auflösen", primary: true, wide: true }],
+  tie: [
+    { id: "resolve", label: "Auflösen", armedLabel: "Wirklich?" },
+    { id: "keepPlaying", label: "Weiterspielen", primary: true },
+  ],
   imposter: [{ id: "showWord", label: "Wort zeigen", primary: true, wide: true }],
   word: [
     { id: "toLobby", label: "Zur Lobby" },
@@ -67,7 +78,9 @@ export function createOnline({
     onRemove: removePlayer,
     onSettings: changeSettings,
     onStart: startRound,
-    onAction: (id) => (id === "start" ? startRound() : act(id)),
+    onAction: handleAction,
+    onSelectVote: selectVote,
+    onLockVote: lockVote,
   });
 
   /** Firebase wird erst hier geladen, also nur, wenn jemand wirklich online spielt. */
@@ -131,6 +144,10 @@ export function createOnline({
     saveOnline({ name, code });
     const current = {
       sync, code, room: null, settings: null, connected: true, problem: null, screen: null, stop: null,
+      // Abstimmung: eigene Auswahl (nur auf diesem Handy), wer eingeloggt ist, Stimmen nach dem Auszaehlen.
+      ballotKey: null, stopBallot: null, choice: null, lockedUids: [], tally: null,
+      // castBallot: fuer welche Abstimmung dieses Handy eine Stimme abgeschickt hat.
+      castBallot: null, voteTooLate: false,
     };
     session = current;
     let noticeTimer = null;
@@ -147,6 +164,7 @@ export function createOnline({
     });
     current.stop = () => {
       clearTimeout(noticeTimer);
+      current.stopBallot?.();
       stopWatching();
     };
   }
@@ -168,8 +186,59 @@ export function createOnline({
     } else {
       session.room = room;
       session.problem = null;
+      followBallot();
       render();
     }
+  }
+
+  /** Verfolgt waehrend der Abstimmung, wer eingeloggt ist, und nach dem Auszaehlen die Stimmen. */
+  function followBallot() {
+    const current = session;
+    const { sync, code, room: { game } } = current;
+    const ballot = ballotId(game);
+    const key = game.phase === "voting" || game.phase === "counted" ? `${game.phase}:${ballot}` : null;
+    if (key === current.ballotKey) return;
+
+    current.stopBallot?.();
+    Object.assign(current, { ballotKey: key, stopBallot: null, lockedUids: [], tally: null, voteTooLate: false });
+    const receive = (changes) => {
+      if (session !== current || current.ballotKey !== key) return;
+      Object.assign(current, changes);
+      render();
+    };
+    if (game.phase === "voting") {
+      current.choice = null;
+      current.stopBallot = sync.watchLocked(code, ballot, (lockedUids) => receive({ lockedUids }));
+    } else if (key) {
+      current.stopBallot = sync.watchVotes(code, ballot, (votes) => receive({
+        tally: tallyVotes(votes),
+        voteTooLate: current.castBallot === ballot && !votes?.[sync.uid],
+      }));
+    }
+  }
+
+  function selectVote(uid) {
+    session.choice = uid;
+    render();
+  }
+
+  function lockVote() {
+    const current = session;
+    const { sync, code, choice, room: { game } } = current;
+    if (game.phase !== "voting" || !choice) return;
+    current.problem = null;
+    current.castBallot = ballotId(game);
+    sync.castVote(code, current.castBallot, choice).catch((error) => {
+      // Wurde inzwischen ausgezaehlt, zeigt das Ergebnis, dass die Stimme zu spaet kam.
+      if (session !== current || current.room.game.phase !== "voting") return;
+      current.problem = errorText(error);
+      render();
+    });
+  }
+
+  /** Teilnehmer dieser Runde, die schon eingeloggt sind. */
+  function lockedCount({ room, lockedUids }) {
+    return lockedUids.filter((uid) => room.game.roster[uid]).length;
   }
 
   function render() {
@@ -206,48 +275,91 @@ export function createOnline({
   }
 
   function renderRound() {
-    const { sync, code, room, connected } = session;
+    const { sync, code, room, connected, tally, choice, lockedUids } = session;
     const { game, settings } = room;
     const isHost = room.hostUid === sync.uid;
     const me = game.roster[sync.uid];
-    const nameOf = (number) => (
-      number === me?.number ? "Du" : game.roster[uidByNumber(game.roster, number)].name
-    );
+    const nameOf = (uid) => (uid === sync.uid ? "Du" : game.roster[uid].name);
+    const byNumber = Object.keys(game.roster).sort((a, b) => game.roster[a].number - game.roster[b].number);
 
     const values = roundSettings(code, room, wordlistVersion);
     const round = createRound(values, wordPool(settings.categories));
+    const imposterUid = uidByNumber(game.roster, round.imposter);
+    const isCounted = game.phase === "counted";
+    const actionKey = !isCounted ? game.phase : tally && (tally.winner ? "chosen" : "tie");
     const waiting = playerList(room.players).filter(({ uid, online }) => online && !game.roster[uid]).length;
     const hostName = room.players[room.hostUid]?.name ?? "den Host";
 
     view.showRound({
-      key: [code, game.round, game.attempt, game.phase, Boolean(me)].join("_"),
+      key: [code, game.round, game.attempt, game.phase, Boolean(me), isCounted && Boolean(tally)].join("_"),
       code,
       round: game.round,
       phase: game.phase,
       isHost,
       connected,
       isPlaying: Boolean(me),
-      starterName: nameOf(round.starter),
+      starterName: nameOf(uidByNumber(game.roster, round.starter)),
       playerCount: values.playerCount,
       waiting,
       role: me && game.phase === "card" ? roleFor(round, me.number, settings) : null,
+      candidates: byNumber.filter((uid) => uid !== sync.uid).map((uid) => ({ uid, name: game.roster[uid].name })),
+      vote: me && game.phase === "voting"
+        ? { selected: choice, hasLocked: lockedUids.includes(sync.uid) }
+        : null,
+      tally: tally && {
+        winnerName: tally.winner && nameOf(tally.winner),
+        rows: byNumber
+          .filter((uid) => tally.counts[uid])
+          .sort((a, b) => tally.counts[b] - tally.counts[a])
+          .map((uid) => ({ name: nameOf(uid), count: tally.counts[uid] })),
+      },
       solution: {
         playerCount: values.playerCount,
         imposterNumber: round.imposter,
-        imposterName: nameOf(round.imposter),
+        imposterName: nameOf(imposterUid),
+        result: resultFor(game.outcome, imposterUid),
         word: round.word,
         // In der Aufloesung nur zeigen, wenn Hilfswoerter in dieser Runde an waren.
         helpWord: settings.showHelpWordToImposter ? round.helpWord : null,
       },
-      actions: isHost ? HOST_ACTIONS[game.phase] ?? [] : [],
-      status: !connected ? DISCONNECTED : session.problem ?? roundStatus(game.phase, isHost, hostName),
+      actions: isHost ? HOST_ACTIONS[actionKey] ?? [] : [],
+      status: !connected ? DISCONNECTED : session.problem ?? roundStatus({ isHost, hostName, imposterUid }),
     });
   }
 
-  function roundStatus(phase, isHost, hostName) {
-    if (phase === "imposter") return "Der Imposter darf jetzt noch das Wort raten.";
+  function roundStatus({ isHost, hostName, imposterUid }) {
+    const { phase, attempt, roster, outcome } = session.room.game;
+    if (phase === "counted" && session.voteTooLate) return VOTE_TOO_LATE;
+    if (phase === "voting") return `${lockedCount(session)} von ${Object.keys(roster).length} eingeloggt`;
+    if (phase === "imposter") {
+      // Bei einer falschen Wahl ist die Runde vorbei, dann gibt es nichts mehr zu raten.
+      if (resultFor(outcome, imposterUid) !== "escaped") return "Der Imposter darf jetzt noch das Wort raten.";
+      return outcome === session.sync.uid ? "Ihr habt dich gewählt." : `Ihr habt ${roster[outcome].name} gewählt.`;
+    }
+    if (phase === "card" && attempt > 1) return "Gleichstand, redet weiter.";
     if (isHost) return null;
-    return phase === "word" ? `Warten auf ${hostName}` : `${hostName} löst auf, wenn ihr fertig seid.`;
+    return phase === "card" ? `Danach startet ${hostName} die Abstimmung.` : `Warten auf ${hostName}`;
+  }
+
+  function handleAction(id) {
+    if (id === "start") startRound();
+    else if (id === "count") countVotes();
+    else if (id === "resolve") act("resolve", { outcome: session.tally?.winner });
+    else act(id);
+  }
+
+  async function countVotes() {
+    const current = session;
+    const missing = Object.keys(current.room.game.roster).length - lockedCount(current);
+    if (missing > 0) {
+      const confirmed = await confirm({
+        title: "Trotzdem auszählen?",
+        text: missing === 1 ? "Es fehlt noch 1 Stimme." : `Es fehlen noch ${missing} Stimmen.`,
+        confirmLabel: "Auszählen",
+      });
+      if (!confirmed || session !== current) return;
+    }
+    act("count");
   }
 
   /** Aktion des Hosts. Passt sie nicht mehr zur Phase, passiert nichts. */

@@ -6,6 +6,7 @@ import { MAX_PLAYERS } from "./game.js";
 import { slideIn } from "./motion.js";
 import { createCrew } from "./pixels.js";
 import { showScreen } from "./screens.js";
+import { createVoting, renderTally } from "./voting-ui.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -13,9 +14,11 @@ const $ = (id) => document.getElementById(id);
 const ACTION_COOLDOWN_MS = 700;
 const ARMED_MS = 3000;
 
+const RESULT_LABELS = { caught: "Imposter erwischt", escaped: "Imposter gewinnt" };
+
 export function createOnlineUi({
   categories, onHost, onJoin, onOffline, onGuide, onBack, onSubmitJoin,
-  onLeave, onShare, onRemove, onSettings, onStart, onAction,
+  onLeave, onShare, onRemove, onSettings, onStart, onAction, onSelectVote, onLockVote,
 }) {
   const el = {
     notice: $("home-notice"),
@@ -43,7 +46,10 @@ export function createOnlineUi({
     starter: $("online-starter"),
     card: $("online-card"),
     waiting: $("online-waiting"),
+    voting: $("online-voting"),
+    tally: $("online-tally"),
     solution: $("online-solution"),
+    result: $("online-result"),
     crew: $("online-crew"),
     imposter: $("online-imposter"),
     wordGroup: $("online-word-group"),
@@ -55,6 +61,18 @@ export function createOnlineUi({
 
   let submitLabel = "";
   const card = createCard(el.card);
+  const voting = createVoting({
+    root: el.voting,
+    list: $("online-candidates"),
+    lockButton: $("btn-lock"),
+    onSelect: onSelectVote,
+    onLock: onLockVote,
+  });
+  const tallyEl = {
+    label: $("online-tally-label"),
+    word: $("online-tally-word"),
+    list: $("online-tally-list"),
+  };
   // Was gerade auf dem Rundenscreen steht. Nur bei einem Wechsel wird er neu aufgebaut, sonst
   // klappt die Karte zu und die Animationen starten neu, sobald irgendwer kurz offline geht.
   let shownKey = null;
@@ -145,7 +163,7 @@ export function createOnlineUi({
     return button;
   }
 
-  function buildRound({ round, starterName, phase, isPlaying, role, solution, actions }) {
+  function buildRound({ round, starterName, phase, isPlaying, role, candidates, tally, solution, actions }) {
     el.round.textContent = round;
     if (shownRound !== null && shownRound !== round) slideIn(el.round);
     shownRound = round;
@@ -153,16 +171,21 @@ export function createOnlineUi({
 
     const isSolved = phase === "imposter" || phase === "word";
     el.waiting.hidden = isPlaying;
-    el.card.hidden = !isPlaying || isSolved;
+    el.card.hidden = !isPlaying || phase !== "card";
+    el.voting.hidden = !isPlaying || phase !== "voting";
+    el.tally.hidden = !isPlaying || phase !== "counted";
     el.solution.hidden = !isPlaying || !isSolved;
     el.wordGroup.hidden = phase !== "word";
     if (role) card.show(role);
     else card.hide();
+    if (phase === "voting") voting.build(candidates);
+    if (phase === "counted") renderTally(tallyEl, tally);
     if (isPlaying && isSolved) {
       // Zwischen Imposter und Wort bleibt alles stehen, nur das Wort kommt dazu.
       if (!el.crew.childElementCount || phase === "imposter") {
         el.crew.replaceChildren(...createCrew(solution.playerCount, solution.imposterNumber));
       }
+      el.result.textContent = RESULT_LABELS[solution.result] ?? "Imposter";
       setWord(el.imposter, solution.imposterName);
       setWord(el.word, phase === "word" ? solution.word : "");
       renderHelpWord(el.solutionHelpWord, phase === "word" ? solution.helpWord : null, "Hilfswort war");
@@ -246,7 +269,7 @@ export function createOnlineUi({
 
     /**
      * role ist null, wenn man in dieser Phase keine Karte sieht. key aendert sich genau dann,
-     * wenn der Screen neu aufgebaut werden soll.
+     * wenn der Screen neu aufgebaut werden soll. vote ist nur waehrend der Abstimmung gesetzt.
      */
     showRound(round) {
       el.roundLeave.textContent = round.isHost ? "Raum schließen" : "Verlassen";
@@ -257,6 +280,7 @@ export function createOnlineUi({
       setText(el.roundStatus, round.status);
       if (round.key !== shownKey) buildRound(round);
       shownKey = round.key;
+      if (round.vote) voting.update({ ...round.vote, connected: round.connected });
       if (round.connected) delete el.actions.dataset.offline;
       else el.actions.dataset.offline = "true";
       updateActions();

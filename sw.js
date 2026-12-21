@@ -25,6 +25,7 @@ const FILES = [
   "src/helpwords.js",
   "src/screens.js",
   "src/card.js",
+  "src/voting-ui.js",
   "src/motion.js",
   "src/share.js",
   "src/category-picker.js",

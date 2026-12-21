@@ -327,6 +327,19 @@ button:disabled { cursor: default; opacity: 0.8; }
 #online-room { white-space: pre-line; text-align: right; }
 .starter { display: flex; flex-direction: column; align-items: flex-end; min-width: 0; text-align: right; }
 .starter strong { font-size: 20px; line-height: 1.1; overflow-wrap: anywhere; }
+.voting { flex: 1; display: flex; flex-direction: column; gap: 14px; }
+.voting-title { margin: 0; font-size: 24px; font-weight: 800; line-height: 1.1; }
+.vote-list { flex: 1; display: grid; gap: 8px; align-content: start; }
+.vote-list.is-wide, .tally.is-wide { grid-template-columns: 1fr 1fr; }
+.vote-list .chip { min-width: 0; min-height: 52px; color: var(--text); font-size: 18px; font-weight: 700; text-align: left; overflow-wrap: anywhere; }
+.vote-list.is-wide .chip { font-size: 16px; }
+.vote-list .chip[aria-pressed="true"] { color: var(--lcd-ink); font-weight: 700; }
+.voting.is-locked .chip:not([aria-pressed="true"]) { opacity: 0.45; }
+.voting .primary:disabled { background: var(--key); color: var(--muted); }
+.tally { display: grid; gap: 4px 20px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 24px; line-height: 1.1; }
+.tally li { display: flex; justify-content: space-between; gap: 20px; text-align: left; overflow-wrap: anywhere; }
+.tally.is-wide { font-size: 18px; }
+.tally.is-wide li { gap: 8px; }
 .word-group { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; margin-top: 18px; }
 
 /* Spiel */
@@ -479,6 +492,9 @@ button:disabled { cursor: default; opacity: 0.8; }
   .solution-imposter { font-size: 34px; }
   #online-imposter { font-size: clamp(22px, calc(150cqi / var(--chars, 12)), 34px); }
   .word-group { gap: 2px; margin-top: 6px; }
+  .voting { gap: 10px; }
+  .vote-list { gap: 6px; }
+  .vote-list .chip { min-height: 46px; padding-block: 4px; line-height: 1.15; }
   .solution .card-helpword { margin-top: 2px; gap: 0; }
   .solution .card-helpword strong { font-size: 28px; }
 }
