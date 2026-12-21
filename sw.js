@@ -24,6 +24,8 @@ const FILES = [
   "src/wakelock.js",
   "src/helpwords.js",
   "src/screens.js",
+  "src/card.js",
+  "src/motion.js",
   "src/share.js",
   "src/category-picker.js",
   "src/online.js",

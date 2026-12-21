@@ -1,12 +1,13 @@
 // Alles, was das DOM anfasst. Kennt keine Spielregeln, meldet nur Eingaben per Callback.
+import { createCard, renderHelpWord, setWord } from "./card.js";
 import { countWords, createCategoryPicker } from "./category-picker.js";
 import { MAX_PLAYERS, MIN_PLAYERS } from "./game.js";
-import { createCover, createCrew } from "./pixels.js";
+import { slideIn } from "./motion.js";
+import { createCrew } from "./pixels.js";
 import { showScreen } from "./screens.js";
 import { shareLink } from "./share.js";
 
 const $ = (id) => document.getElementById(id);
-const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
  * @param categories  [{ id, name, special, count }] fuer die Auswahl-Chips
@@ -19,16 +20,6 @@ function openDialog(dialog) {
     dialog.addEventListener("close", () => resolve(dialog.returnValue), { once: true });
     dialog.showModal();
   });
-}
-
-/**
- * Setzt ein Wort und merkt sich in --chars, wie viel Platz es braucht. Daraus berechnet das CSS
- * die groesste Schrift, bei der nichts umbricht. Lange Titel zaehlen mit, damit sie nicht ausufern.
- */
-function setWord(target, word) {
-  const longestPart = Math.max(...word.split(/[\s-]+/).map((part) => part.length));
-  target.style.setProperty("--chars", Math.max(longestPart, Math.ceil(word.length / 2)));
-  target.textContent = word;
 }
 
 /** Button reagiert nach einem Tipp kurz nicht, damit ein Doppeltipp nicht zwei Runden weiterspringt. */
@@ -81,10 +72,7 @@ export function createUi({
     solutionCrew: $("solution-crew"),
     resolve: $("btn-resolve"),
     card: $("card"),
-    cardCategory: $("card-category"),
-    cardHelpWord: $("card-helpword"),
     solutionHelpWord: $("solution-helpword"),
-    cardWord: $("card-word"),
   };
 
   // Zwischenstand des Setup-Formulars, bevor "Spiel starten" gedrueckt wird.
@@ -149,18 +137,6 @@ export function createUi({
     };
   }
 
-  /** Setzt "Hilfswort" (klein) und das Wort (gross) in ein Element, oder blendet es aus. */
-  function renderHelpWord(target, helpWord, label = "Hilfswort") {
-    target.hidden = !helpWord;
-    if (!helpWord) return;
-    const caption = document.createElement("span");
-    caption.className = "label";
-    caption.textContent = label;
-    const value = document.createElement("strong");
-    value.textContent = helpWord;
-    target.replaceChildren(caption, value);
-  }
-
   el.form.querySelectorAll("[data-step]").forEach((button) => {
     button.addEventListener("click", () => {
       const next = draft.playerCount + Number(button.dataset.step);
@@ -182,34 +158,7 @@ export function createUi({
     el.error.hidden = true;
   });
 
-  // ---------- Karte: nur sichtbar, solange der Finger drauf ist ----------
-
-  $("card-cover").replaceChildren(...createCover());
-
-  function setRevealed(revealed) {
-    el.card.classList.toggle("is-revealed", revealed);
-  }
-
-  el.card.addEventListener("pointerdown", (event) => {
-    if (event.button > 0) return;
-    try {
-      // Finger darf beim Halten leicht verrutschen, ohne dass die Karte zuklappt.
-      el.card.setPointerCapture(event.pointerId);
-    } catch {
-      // Ohne Capture klappt die Karte beim Verlassen eben etwas frueher zu.
-    }
-    setRevealed(true);
-  });
-  for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
-    el.card.addEventListener(type, () => setRevealed(false));
-  }
-  el.card.addEventListener("contextmenu", (event) => event.preventDefault());
-  el.card.addEventListener("keydown", (event) => {
-    if (event.key !== " " && event.key !== "Enter") return;
-    event.preventDefault();
-    setRevealed(true);
-  });
-  el.card.addEventListener("keyup", () => setRevealed(false));
+  const card = createCard(el.card);
 
   // ---------- Aufloesen: zwei Taps, damit niemand die Runde aus Versehen verraet ----------
 
@@ -224,7 +173,7 @@ export function createUi({
   function setResolved(resolved) {
     el.solution.hidden = !resolved;
     el.card.hidden = resolved;
-    setRevealed(false);
+    card.hide();
     disarmResolve();
   }
 
@@ -268,15 +217,8 @@ export function createUi({
 
   // ---------- Allgemein ----------
 
-  /** Neue Rundennummer faehrt von unten ein, damit man den Wechsel bemerkt. */
   function animateRound(round) {
-    if (lastRound !== null && lastRound !== round && !prefersReducedMotion()) {
-      const from = round > lastRound ? "40%" : "-40%";
-      el.round.animate(
-        [{ transform: `translateY(${from})`, opacity: 0 }, { transform: "none", opacity: 1 }],
-        { duration: 320, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
-      );
-    }
+    if (lastRound !== null && lastRound !== round) slideIn(el.round, round > lastRound);
     lastRound = round;
   }
 
@@ -322,14 +264,7 @@ export function createUi({
         : `Spieler ${solution.imposter}`;
       renderHelpWord(el.solutionHelpWord, solution.helpWord, "Hilfswort war");
 
-      // Bewusst kein eigenes Aussehen fuer den Imposter: Sitznachbarn wuerden es sofort sehen.
-      setWord(el.cardWord, role.isImposter ? "Imposter" : role.word);
-      el.cardCategory.textContent = role.category
-        ? (role.isImposter ? `Kategorie: ${role.category}` : role.category)
-        : "";
-      el.cardCategory.hidden = !role.category;
-      renderHelpWord(el.cardHelpWord, role.helpWord);
-
+      card.show(role);
       setResolved(false);
       showScreen("screen-game");
       animateRound(round);
@@ -340,12 +275,18 @@ export function createUi({
       return openDialog(guideDialog);
     },
 
-    /** Rueckfrage mit Abbrechen / Bestaetigen. Liefert true bei Bestaetigung. */
-    async confirm({ title, text, confirmLabel }) {
+    /** Rueckfrage mit zwei Antworten. Liefert "ok", "cancel" oder "", wenn man sie nur wegtippt. */
+    ask({ title, text, confirmLabel, cancelLabel = "Abbrechen" }) {
       $("confirm-title").textContent = title;
       $("confirm-text").textContent = text;
       $("confirm-ok").textContent = confirmLabel;
-      return (await openDialog(confirmDialog)) === "ok";
+      $("confirm-cancel").textContent = cancelLabel;
+      return openDialog(confirmDialog);
+    },
+
+    /** Rueckfrage mit Abbrechen / Bestaetigen. Liefert true bei Bestaetigung. */
+    async confirm(question) {
+      return (await this.ask(question)) === "ok";
     },
 
     showError(message) {

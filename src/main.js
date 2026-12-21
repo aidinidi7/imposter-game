@@ -101,7 +101,9 @@ const ui = createUi({
 
 const online = createOnline({
   createView: (callbacks) => createOnlineUi({ categories, onGuide: ui.showGuide, ...callbacks }),
-  confirm: ui.confirm,
+  confirm: (question) => ui.confirm(question),
+  ask: ui.ask,
+  wordPool: (categoryIds) => buildWordPool(CATEGORIES, categoryIds, HELP_WORDS),
   defaultSettings: {
     categories: DEFAULT_CATEGORY_IDS,
     showHintToImposter: false,

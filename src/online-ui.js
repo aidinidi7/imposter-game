@@ -1,15 +1,21 @@
 // Screens fuer den Online-Raum. Kennt weder Firebase noch Spielregeln, zeigt nur an und
 // meldet Eingaben per Callback.
+import { createCard, renderHelpWord, setWord } from "./card.js";
 import { countWords, createCategoryPicker } from "./category-picker.js";
 import { MAX_PLAYERS } from "./game.js";
+import { slideIn } from "./motion.js";
 import { createCrew } from "./pixels.js";
 import { showScreen } from "./screens.js";
 
 const $ = (id) => document.getElementById(id);
 
+/** So lange sind neue Host-Knoepfe gesperrt, damit ein Doppeltipp nicht gleich den naechsten trifft. */
+const ACTION_COOLDOWN_MS = 700;
+const ARMED_MS = 3000;
+
 export function createOnlineUi({
   categories, onHost, onJoin, onOffline, onGuide, onBack, onSubmitJoin,
-  onLeave, onShare, onRemove, onSettings, onStart,
+  onLeave, onShare, onRemove, onSettings, onStart, onAction,
 }) {
   const el = {
     notice: $("home-notice"),
@@ -31,9 +37,28 @@ export function createOnlineUi({
     helpWord: $("lobby-helpword"),
     status: $("lobby-status"),
     start: $("btn-start-room"),
+    roundLeave: $("btn-round-leave"),
+    room: $("online-room"),
+    round: $("online-round"),
+    starter: $("online-starter"),
+    card: $("online-card"),
+    waiting: $("online-waiting"),
+    solution: $("online-solution"),
+    crew: $("online-crew"),
+    imposter: $("online-imposter"),
+    wordGroup: $("online-word-group"),
+    word: $("online-word"),
+    solutionHelpWord: $("online-helpword"),
+    roundStatus: $("online-status"),
+    actions: $("online-actions"),
   };
 
   let submitLabel = "";
+  const card = createCard(el.card);
+  // Was gerade auf dem Rundenscreen steht. Nur bei einem Wechsel wird er neu aufgebaut, sonst
+  // klappt die Karte zu und die Animationen starten neu, sobald irgendwer kurz offline geht.
+  let shownKey = null;
+  let shownRound = null;
 
   const picker = createCategoryPicker({
     categories,
@@ -59,6 +84,7 @@ export function createOnlineUi({
   $("btn-join-back").addEventListener("click", onBack);
   $("btn-share-room").addEventListener("click", onShare);
   el.leave.addEventListener("click", onLeave);
+  el.roundLeave.addEventListener("click", onLeave);
   el.start.addEventListener("click", onStart);
   el.hint.addEventListener("change", reportSettings);
   el.helpWord.addEventListener("change", reportSettings);
@@ -98,8 +124,72 @@ export function createOnlineUi({
     return row;
   }
 
+  /** armedLabel: Der Knopf braucht zwei Taps, damit niemand die Runde aus Versehen verraet. */
+  function createAction({ id, label, armedLabel, primary, wide }) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = [primary ? "primary" : "ghost", wide && "wide"].filter(Boolean).join(" ");
+    button.textContent = label;
+    button.addEventListener("click", () => {
+      if (!armedLabel || button.dataset.armed) {
+        onAction(id);
+        return;
+      }
+      button.dataset.armed = "true";
+      button.textContent = armedLabel;
+      setTimeout(() => {
+        delete button.dataset.armed;
+        button.textContent = label;
+      }, ARMED_MS);
+    });
+    return button;
+  }
+
+  function buildRound({ round, starterName, phase, isPlaying, role, solution, actions }) {
+    el.round.textContent = round;
+    if (shownRound !== null && shownRound !== round) slideIn(el.round);
+    shownRound = round;
+    el.starter.textContent = starterName;
+
+    const isSolved = phase === "imposter" || phase === "word";
+    el.waiting.hidden = isPlaying;
+    el.card.hidden = !isPlaying || isSolved;
+    el.solution.hidden = !isPlaying || !isSolved;
+    el.wordGroup.hidden = phase !== "word";
+    if (role) card.show(role);
+    else card.hide();
+    if (isPlaying && isSolved) {
+      // Zwischen Imposter und Wort bleibt alles stehen, nur das Wort kommt dazu.
+      if (!el.crew.childElementCount || phase === "imposter") {
+        el.crew.replaceChildren(...createCrew(solution.playerCount, solution.imposterNumber));
+      }
+      setWord(el.imposter, solution.imposterName);
+      setWord(el.word, phase === "word" ? solution.word : "");
+      renderHelpWord(el.solutionHelpWord, phase === "word" ? solution.helpWord : null, "Hilfswort war");
+    } else {
+      el.crew.replaceChildren();
+    }
+
+    const buttons = actions.map(createAction);
+    el.actions.replaceChildren(...buttons);
+    el.actions.dataset.cooldown = "true";
+    setTimeout(() => {
+      if (el.actions.firstChild !== (buttons[0] ?? null)) return;
+      delete el.actions.dataset.cooldown;
+      updateActions();
+    }, ACTION_COOLDOWN_MS);
+  }
+
+  function updateActions() {
+    const locked = el.actions.dataset.cooldown || el.actions.dataset.offline;
+    for (const button of el.actions.children) button.disabled = Boolean(locked);
+  }
+
   return {
     showHome({ notice = null } = {}) {
+      shownKey = null;
+      shownRound = null;
+      card.hide();
       setText(el.notice, notice);
       showScreen("screen-home");
     },
@@ -150,7 +240,27 @@ export function createOnlineUi({
         + `${count === 1 ? "Kategorie" : "Kategorien"}, ${countWords(categories, settings.categories)} Wörter`));
       el.start.hidden = !isHost;
       el.start.disabled = !canStart;
+      shownKey = null;
       showScreen("screen-lobby");
+    },
+
+    /**
+     * role ist null, wenn man in dieser Phase keine Karte sieht. key aendert sich genau dann,
+     * wenn der Screen neu aufgebaut werden soll.
+     */
+    showRound(round) {
+      el.roundLeave.textContent = round.isHost ? "Raum schließen" : "Verlassen";
+      const { playerCount, waiting } = round;
+      el.room.textContent = waiting
+        ? `Raum ${round.code}\n${playerCount} Spieler, ${waiting} ${waiting === 1 ? "wartet" : "warten"}`
+        : `Raum ${round.code}, ${playerCount} Spieler`;
+      setText(el.roundStatus, round.status);
+      if (round.key !== shownKey) buildRound(round);
+      shownKey = round.key;
+      if (round.connected) delete el.actions.dataset.offline;
+      else el.actions.dataset.offline = "true";
+      updateActions();
+      showScreen("screen-round");
     },
 
     showShareInfo(text) {

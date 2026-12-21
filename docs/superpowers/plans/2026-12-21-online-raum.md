@@ -269,20 +269,20 @@ test("Imposter verlässt den Raum, Name bleibt im Roster", () => equal(R3[uidByN
 
 ### Aufgabe 5: Host-Steuerung, Karte, Auflösung
 
-**Files:** Create `src/card.js`. Modify `src/ui.js`, `src/online.js`, `src/online-ui.js`, `index.html`, `style.css`
+**Files:** Create `src/card.js`, `src/motion.js`. Modify `src/ui.js`, `src/online.js`, `src/online-ui.js`, `index.html`, `style.css`
 
 **Interfaces:**
 - Produces:
   - `createCard(root): { show(role), hide() }`, Gedrückthalten aus `ui.js` herausgelöst, `role` wie von `roleFor`
   - `onlineUi.showRound(view)` mit `view = { phase, round, isHost, connected, isPlaying, role, starterName, votes: [{ name, count }] | null, tie, chosenName, result, imposterName, word, helpWord }`
 
-- [ ] **Schritt 1:** `card.js` herauslösen und Offline-Karte prüfen: drücken, loslassen, Finger rutscht weg, Leertaste.
-- [ ] **Schritt 2:** Phasen `card`, `imposter`, `word` und die Host-Knöpfe aus der Spec bauen. Jeder Knopf ruft `nextGame` auf und schreibt nur bei einem Ergebnis ungleich null. "Direkt auflösen" braucht zwei Tipps wie heute.
-- [ ] **Schritt 3:** Vor `start` prüfen, wer nicht verbunden ist. Rückfrage "Tom ist gerade nicht verbunden. Ohne Tom spielen?" mit "Ohne Tom" und "Mitspielen lassen". Unter 3 Teilnehmern: "Ihr braucht mindestens 3 Leute."
-- [ ] **Schritt 4:** Wer nicht im `roster` steht, sieht "Du bist ab der nächsten Runde dabei" und weder Karte noch Auflösung.
-- [ ] **Schritt 5:** `keepScreenOn(true)` während der Runde, in Lobby und Startseite aus.
-- [ ] **Schritt 6:** Mit drei Profilen zwei Runden spielen: genau ein Imposter, gleiches Wort bei den anderen, Auflösung überall gleichzeitig, "Zur Lobby", Kategorie ändern, weiterspielen. Danach ist der Online-Modus spielbar.
-- [ ] **Schritt 7:** Git-Befehle nennen, Feedback abwarten.
+- [x] **Schritt 1:** `card.js` herauslösen und Offline-Karte prüfen: drücken, loslassen, Finger rutscht weg, Leertaste.
+- [x] **Schritt 2:** Phasen `card`, `imposter`, `word` und die Host-Knöpfe aus der Spec bauen. Jeder Knopf ruft `nextGame` auf und schreibt nur bei einem Ergebnis ungleich null. "Direkt auflösen" braucht zwei Tipps wie heute.
+- [x] **Schritt 3:** Vor `start` prüfen, wer nicht verbunden ist. Rückfrage "Tom ist gerade nicht verbunden. Ohne Tom spielen?" mit "Ohne Tom" und "Mitspielen lassen". Unter 3 Teilnehmern: "Ihr braucht mindestens 3 Leute."
+- [x] **Schritt 4:** Wer nicht im `roster` steht, sieht "Du bist ab der nächsten Runde dabei" und weder Karte noch Auflösung.
+- [x] **Schritt 5:** `keepScreenOn(true)` während der Runde, in Lobby und Startseite aus.
+- [x] **Schritt 6:** Mit drei Browser-Tabs zwei Runden spielen: genau ein Imposter, gleiches Wort bei den anderen, Auflösung überall gleichzeitig, "Zur Lobby", Kategorie ändern, weiterspielen. Danach ist der Online-Modus spielbar.
+- [x] **Schritt 7:** Git-Befehle nennen, Feedback abwarten.
 
 ---
 

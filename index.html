@@ -124,6 +124,47 @@
       </div>
     </section>
 
+    <!-- Online-Runde: Der Host steuert, alle anderen Handys folgen -->
+    <section id="screen-round" class="screen" hidden>
+      <header class="topbar">
+        <button id="btn-round-leave" type="button" class="ghost small"></button>
+        <span id="online-room" class="meta"></span>
+      </header>
+
+      <div class="round">
+        <div class="round-main">
+          <span>Runde</span>
+          <span id="online-round" class="round-number"></span>
+        </div>
+        <div class="starter">
+          <span class="label">Beginnt</span>
+          <strong id="online-starter"></strong>
+        </div>
+      </div>
+
+      <div id="online-card" class="card" role="button" tabindex="0"
+           aria-label="Gedrückt halten, um deine Rolle zu sehen"></div>
+
+      <div id="online-waiting" class="panel" hidden>
+        <span>Die Runde läuft schon.</span>
+        <span>Du bist ab der nächsten Runde dabei.</span>
+      </div>
+
+      <div id="online-solution" class="panel solution" hidden>
+        <div id="online-crew" class="crew reveal-2" aria-hidden="true"></div>
+        <span class="card-label reveal-2">Imposter</span>
+        <span id="online-imposter" class="card-word reveal-2"></span>
+        <div id="online-word-group" class="word-group" hidden>
+          <span class="card-label reveal-1">Das Wort war</span>
+          <span id="online-word" class="card-word reveal-1"></span>
+          <span id="online-helpword" class="card-helpword reveal-1" hidden></span>
+        </div>
+      </div>
+
+      <p id="online-status" class="lobby-status" role="status"></p>
+      <div id="online-actions" class="actions"></div>
+    </section>
+
     <section id="screen-setup" class="screen" hidden>
       <header class="brand">
         <h1>Imposter</h1>
@@ -224,17 +265,7 @@
       </div>
 
       <div id="card" class="card" role="button" tabindex="0"
-           aria-label="Gedrückt halten, um deine Rolle zu sehen">
-        <div class="card-face card-back" aria-live="polite">
-          <span id="card-category" class="card-label"></span>
-          <span id="card-word" class="card-word"></span>
-          <span id="card-helpword" class="card-helpword" hidden></span>
-        </div>
-        <div class="card-front">
-          <div id="card-cover" class="card-cover" aria-hidden="true"></div>
-          <span class="card-hint">Gedrückt halten</span>
-        </div>
-      </div>
+           aria-label="Gedrückt halten, um deine Rolle zu sehen"></div>
 
       <div id="solution" class="panel solution" hidden>
         <span class="card-label reveal-1">Das Wort war</span>
@@ -301,7 +332,7 @@
         <h2 id="confirm-title" class="dialog-title"></h2>
         <p id="confirm-text" class="muted dialog-text"></p>
         <div class="actions">
-          <button type="submit" value="cancel" class="ghost">Abbrechen</button>
+          <button id="confirm-cancel" type="submit" value="cancel" class="ghost">Abbrechen</button>
           <button id="confirm-ok" type="submit" value="ok" class="primary"></button>
         </div>
       </form>

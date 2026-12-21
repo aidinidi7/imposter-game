@@ -70,7 +70,7 @@ export async function createSync({ temporary = false } = {}) {
   const connecting = (async () => {
     const sdk = await loadSdk();
     const app = temporary
-      ? sdk.initializeApp(firebaseConfig, crypto.randomUUID())
+      ? sdk.initializeApp(firebaseConfig, randomSeed())
       : sdk.initializeApp(firebaseConfig);
     const auth = temporary
       ? sdk.initializeAuth(app, { persistence: sdk.inMemoryPersistence })

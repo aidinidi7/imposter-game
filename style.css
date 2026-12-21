@@ -323,6 +323,12 @@ button:disabled { cursor: default; opacity: 0.8; }
 #btn-start-room:disabled { background: var(--key); color: var(--muted); }
 .lobby-status { margin: 0; white-space: pre-line; color: var(--muted); font-weight: 600; text-align: center; }
 
+#btn-round-leave { flex: none; white-space: nowrap; }
+#online-room { white-space: pre-line; text-align: right; }
+.starter { display: flex; flex-direction: column; align-items: flex-end; min-width: 0; text-align: right; }
+.starter strong { font-size: 20px; line-height: 1.1; overflow-wrap: anywhere; }
+.word-group { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; margin-top: 18px; }
+
 /* Spiel */
 
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -369,12 +375,14 @@ button:disabled { cursor: default; opacity: 0.8; }
 .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 10px; }
 .actions .ghost { padding-inline: 6px; }
 .actions .wide { grid-column: 1 / -1; }
+#online-actions .primary:not(.wide) { padding-inline: 6px; font-size: 18px; }
+#online-actions:empty { display: none; }
 
 /* Der Spielscreen passt auf eine Seite und bleibt stehen. Nur auf sehr niedrigen Bildschirmen
    (Querformat, kleines Handy im Browser) darf man scrollen, damit nichts abgeschnitten wird. */
 @media (min-height: 640px) {
-  html:has(#screen-game:not([hidden])) { overflow: hidden; }
-  .app:has(#screen-game:not([hidden])) { touch-action: pinch-zoom; }
+  html:has(:is(#screen-game, #screen-round):not([hidden])) { overflow: hidden; }
+  .app:has(:is(#screen-game, #screen-round):not([hidden])) { touch-action: pinch-zoom; }
 }
 
 /* Karte: Pixel verdecken das Wort und loesen sich beim Gedrueckthalten auf */
@@ -443,7 +451,7 @@ button:disabled { cursor: default; opacity: 0.8; }
 
 .card-word {
   max-width: 100%;
-  /* --chars setzt ui.js. 190 passt zur Zeichenbreite der Pixelschrift. */
+  /* --chars setzt card.js. 190 passt zur Zeichenbreite der Pixelschrift. */
   font-size: clamp(24px, calc(190cqi / var(--chars, 12)), 76px);
   line-height: 1;
   overflow-wrap: anywhere;
@@ -459,15 +467,18 @@ button:disabled { cursor: default; opacity: 0.8; }
 .panel { flex: 1; min-height: 300px; }
 .solution .crew { width: 100%; margin: 18px 0 8px; }
 .solution-imposter { font-size: 46px; line-height: 1; }
+#online-imposter { font-size: clamp(24px, calc(170cqi / var(--chars, 12)), 48px); }
 
 /* Kleine Handys: Karte und Aufloesung ohne Scrollen */
 @media (max-height: 700px) {
-  #screen-game { gap: 14px; }
+  #screen-game, #screen-round { gap: 14px; }
   .card, .panel { min-height: 240px; }
   .panel { gap: 4px; padding-block: 8px; }
   .solution .card-word { font-size: clamp(24px, calc(190cqi / var(--chars, 12)), 48px); }
   .solution .crew { margin: 6px 0 2px; }
   .solution-imposter { font-size: 34px; }
+  #online-imposter { font-size: clamp(22px, calc(150cqi / var(--chars, 12)), 34px); }
+  .word-group { gap: 2px; margin-top: 6px; }
   .solution .card-helpword { margin-top: 2px; gap: 0; }
   .solution .card-helpword strong { font-size: 28px; }
 }
@@ -509,7 +520,7 @@ button:disabled { cursor: default; opacity: 0.8; }
 .dialog[open] { animation: pop-in 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); }
 
 /* Wie auf einem alten Display: das Wort baut sich in Stufen auf, der Imposter blinkt */
-.solution:not([hidden]) .reveal-1 { animation: type-in 0.45s steps(8) both; }
+.solution:not([hidden]) :not([hidden]) > .reveal-1, .solution:not([hidden]) > .reveal-1 { animation: type-in 0.45s steps(8) both; }
 .solution:not([hidden]) .reveal-2 { animation: appear 0.01s 0.7s both; }
 .solution:not([hidden]) .is-masked { animation: blink 0.9s 0.7s both; }
 
