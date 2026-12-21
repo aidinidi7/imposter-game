@@ -45,17 +45,6 @@
 html, body { margin: 0; min-height: 100%; }
 html { background: var(--bg); overscroll-behavior: none; }
 
-/* Fester Streifen hinter der Statusleiste. Ohne ihn zeichnet iOS den oberen Rand der Seite
-   unscharf, und beim Scrollen liefe der Inhalt hinter der Uhr durch. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0 0 auto;
-  z-index: 2;
-  height: env(safe-area-inset-top);
-  background: var(--bg);
-}
-
 body {
   background: var(--bg);
   color: var(--text);
@@ -82,7 +71,10 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--text); outl
   max-width: 440px;
   min-height: 100dvh;
   margin: 0 auto;
-  padding: max(24px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom));
+  /* iOS zeichnet in der Homescreen-App auch die 37 px unter der Statusleiste unscharf (am iPhone
+     gemessen). Der Inhalt faengt deshalb erst darunter an. Ohne Statusleiste bleibt es bei 24 px. */
+  --top: env(safe-area-inset-top, 0px);
+  padding: max(24px, min(var(--top) * 3, var(--top) + 40px)) 20px max(20px, env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
 }
