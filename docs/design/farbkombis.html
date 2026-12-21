@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Imposter Farbkombis</title>
+<meta name="claude:search" content="Farbvergleich für zwei Designs einer Imposter-Wortspiel-App: Handheld im Stil einer Spielkonsole und Spielkarton im Stil eines Brettspiels, in acht und vier Farbkombinationen. Man schaltet die Farben um und hält die Karte gedrückt, um das Wort aufzudecken. Color palette comparison, UI mockup, party game.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400..900&family=Jersey+15&display=swap">
+<style>
+:root{color-scheme:dark;--ease:cubic-bezier(.2,.8,.2,1);--soft:cubic-bezier(.2,.8,.2,1)}
+@property --r{syntax:"<length>";inherits:true;initial-value:0px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}@media(max-width:900px){html{scroll-padding-top:112px}}
+body{margin:0;background:#2b2b2d;color:#f4f4f2;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,[data-card]:focus-visible{outline:3px solid #fff;outline-offset:3px}
+svg{display:block}
+h1,h2,h3,p,dl,dd{margin:0}
+
+/* Rahmen der Seite, bewusst neutral */
+.head,.dir>header{padding:0 max(5vw,16px)}
+.head{padding-top:36px;padding-bottom:20px}
+.head h1{font-size:clamp(30px,6vw,44px);line-height:1.08;letter-spacing:-.02em;max-width:18ch}
+.head p{margin-top:12px;max-width:60ch;color:#c9c9c6}
+.bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:10px max(5vw,16px);background:#2b2b2d;border-bottom:1px solid #444447}
+.bar nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*max(5vw,16px));padding:0 max(5vw,16px)}
+.bar a{flex:none}.bar a,.role button{min-height:40px;padding:0 13px;display:flex;align-items:center;border-radius:10px;color:#f4f4f2;text-decoration:none;font-size:15px}
+.bar a{background:#3a3a3d}
+.role{display:flex;gap:2px;padding:2px;border-radius:12px;background:#1d1d1f}
+.role button[aria-pressed=true]{background:#f4f4f2;color:#1d1d1f;font-weight:600}
+.dir{padding:52px 0 20px}
+.dir h2{font-size:30px;line-height:1.1;letter-spacing:-.015em}
+.dir header p{margin-top:8px;max-width:64ch;color:#d6d6d3}
+.dir header .rec{color:#fff;font-weight:600}
+.sw{display:flex;margin-top:16px;height:28px;max-width:340px;border-radius:8px;overflow:hidden}
+.sw i{flex:1}
+.row{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:max(5vw,16px);padding:24px max(5vw,16px) 16px}
+figure{margin:0;flex:none;width:min(375px,calc(100vw - 32px));scroll-snap-align:start;display:flex;flex-direction:column;gap:12px}
+figcaption{display:flex;justify-content:space-between;gap:12px;color:#c9c9c6;font-size:14px;order:2}
+figcaption button{text-decoration:underline;text-underline-offset:3px;color:#fff}
+.ph{flex:1;min-height:740px;border-radius:34px;padding:30px 20px 22px;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.sp{flex:1}
+[data-card]{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;cursor:pointer}
+
+/* ===== A Spielkarton ===== */
+.a .ph{--table:#0f3d3e;--deep:#0a2f31;--felt:#1a5150;--paper:#f8f0dc;--red:#e2452e;--yolk:#f7bb36;--ink:#142526;--soft-t:#aecbc4;
+  background:var(--table);color:var(--paper);font-family:Gabarito,system-ui,sans-serif;font-size:17px;line-height:1.3;gap:18px}
+.a h3{font-size:56px;font-weight:900;line-height:.95;letter-spacing:-.025em}
+.a .crew{display:flex;gap:5px;align-items:flex-end;margin-top:14px}
+.a .crew svg{width:24px;height:30px;fill:var(--red)}
+.a .crew svg:nth-child(4){transform:rotate(180deg);fill:var(--yolk)}
+.a .lb{color:var(--soft-t);font-size:16px;font-weight:500}
+.a .f{display:grid;gap:9px}
+.a .f>div:first-child{display:flex;justify-content:space-between}
+.a .in{display:flex;background:var(--deep);border-radius:16px;align-items:center;padding:6px 6px 6px 18px;height:60px;font-size:26px;font-weight:700;letter-spacing:.06em}
+.a .in button{margin-left:auto;height:48px;padding:0 16px;border-radius:12px;background:var(--felt);font-size:16px;font-weight:600;letter-spacing:0}
+.a .chips{display:flex;flex-wrap:wrap;gap:7px}
+.a .chips button{min-height:42px;padding:0 13px;border-radius:12px;background:var(--deep);color:var(--soft-t);font-size:16px;font-weight:500}
+.a .chips button[aria-pressed=true]{background:var(--paper);color:var(--ink);font-weight:600}
+.a .pawns{display:flex;gap:6px}
+.a .pawns button{flex:1;display:grid;place-items:center;position:relative;height:78px;border-radius:14px}
+.pawn{position:relative;display:inline-grid;place-items:center}
+.pawn svg{width:56px;height:70px;fill:var(--felt);transition:fill .15s,transform .5s var(--ease)}
+.pawn b{position:absolute;bottom:9px;font-size:20px;font-weight:800;color:var(--paper)}
+.a [aria-checked=true] .pawn svg{fill:var(--yolk);transform:translateY(-4px) scale(1.06)}
+.a [aria-checked=true] .pawn b{color:var(--ink);transform:translateY(-3px)}
+.a .go{height:62px;border-radius:18px;background:var(--yolk);color:var(--ink);font-size:20px;font-weight:800;box-shadow:0 5px 0 var(--edge);transition:transform .09s,box-shadow .09s;width:100%}
+.a .go:active{transform:translateY(4px);box-shadow:0 1px 0 var(--edge)}
+.a .alt{height:52px;border-radius:16px;background:var(--felt);font-size:17px;font-weight:600;width:100%;transition:transform .09s}
+.a .alt:active{transform:scale(.97)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.a .top{display:flex;justify-content:space-between;align-items:flex-start}
+.a .rnd{font-size:44px;font-weight:900;letter-spacing:-.02em;line-height:1}
+.a .me{display:flex;align-items:center;gap:8px}
+.a .me svg{fill:var(--yolk);width:44px;height:55px}.a .me b{color:var(--ink);bottom:6px;font-size:18px}
+.a .facts{display:flex;justify-content:space-between;font-weight:600}
+.a .card{flex:1;min-height:380px;perspective:1100px;display:flex}
+.a .in3{flex:1;position:relative;transform-style:preserve-3d;transition:transform .55s var(--ease)}
+.a .on .in3{transform:translateY(-6px) rotateY(180deg)}
+.a .fc{position:absolute;inset:0;border-radius:24px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 6px 0 var(--deep)}
+.a .bk{background:var(--red);border:10px solid var(--paper);display:grid;grid-template-columns:repeat(6,1fr);place-items:center;padding:10px 10px 68px}
+.a .bk svg{width:29px;height:36px;fill:var(--paper)}
+.a .bk svg.odd{transform:rotate(180deg)}
+.a .bk p{position:absolute;inset:auto 0 0;height:62px;display:grid;place-items:center;background:var(--paper);color:var(--ink);font-size:20px;font-weight:700}
+.a .ft{background:var(--paper);color:var(--ink);transform:rotateY(180deg);display:grid;place-items:center;padding:20px;text-align:center}
+.a .ft small{position:absolute;top:20px;left:22px;font-size:17px;font-weight:600}
+.a .ft small+small{top:auto;left:auto;bottom:20px;right:22px;transform:rotate(180deg)}
+.a .w{font-weight:900;letter-spacing:-.025em;line-height:1;white-space:nowrap;font-size:64px}
+.a .deal{animation:deal .5s var(--ease)}
+@keyframes deal{from{transform:translateX(110%) rotate(9deg)}}
+.a .sol{background:var(--paper);color:var(--ink);border-radius:24px;padding:34px 20px;text-align:center;display:grid;gap:8px;justify-items:center;box-shadow:0 6px 0 var(--deep)}
+.a .sol .lb{color:var(--lbl)}
+.a .line{display:flex;justify-content:center;gap:8px;margin-top:8px}
+.a .line svg{fill:var(--felt);width:66px;height:82px}
+.a .line b{bottom:12px;font-size:23px}
+.a .line .x svg{fill:var(--red);transform:rotate(180deg)}
+.a .line .x b{bottom:auto;top:12px}
+.a .big{font-size:38px;font-weight:900;letter-spacing:-.02em;text-align:center;line-height:1.05}
+.a .play .sol{animation:deal .5s var(--ease)}
+.a .play .x svg{animation:tip .75s .75s var(--ease) both}
+.a .play .big{animation:show .3s 1.1s both}
+@keyframes tip{from{transform:none;fill:var(--felt)}}
+@keyframes show{from{opacity:0}}
+.a .vote{display:grid;gap:8px}
+.a .vote button{display:flex;align-items:center;gap:14px;min-height:78px;padding:0 18px;border-radius:18px;background:var(--deep);font-size:24px;font-weight:700;text-align:left}
+.a .vote svg{width:36px;height:45px;fill:var(--felt);transition:transform .5s var(--ease)}
+.a .vote [aria-checked=true]{background:var(--paper);color:var(--ink)}
+.a .vote [aria-checked=true] svg{fill:var(--red);transform:rotate(180deg)}
+
+/* ===== F Handheld ===== */
+.h .ph{--sh:#46557d;--sd:#303c5e;--hi:#5f70a0;--lcd:#c9d594;--ink:#232c17;--key:#ff8577;--kd:#b54b42;--t:#f3f4fb;--so:#ccd4ec;
+  background:var(--sh);color:var(--t);font-family:Gabarito,system-ui,sans-serif;font-size:17px;line-height:1.3;gap:16px;border-radius:22px 22px 64px 22px}
+.h .lcd{background:var(--lcd);color:var(--ink);border:8px solid var(--sd);border-radius:12px;padding:14px;position:relative}
+.h .card,.h .res{font-family:"Jersey 15",ui-monospace,monospace;font-synthesis:none;font-size:25px;line-height:1.1}
+.h h3{letter-spacing:-.02em;font-size:56px;font-weight:900;line-height:1}
+.h .gang{display:flex;justify-content:space-between;margin-top:14px}.h .gang svg{width:42px;height:42px;fill:var(--ink);shape-rendering:crispEdges}
+.h .top{display:flex;justify-content:space-between;align-items:center;gap:10px}.h .so{color:var(--so)}
+.h .stp{display:flex;align-items:center;gap:12px;font-size:26px;font-weight:700;letter-spacing:.04em}
+.h .k{letter-spacing:0}
+.h .k{min-width:48px;height:46px;padding:0 14px;border-radius:8px;background:var(--hi);box-shadow:0 4px 0 var(--sd);font-weight:600}
+.h .k:active,.h .alt:active{transform:translateY(4px);box-shadow:none}
+.h .chips{display:flex;flex-wrap:wrap;gap:9px 7px}.h .chips button{min-height:42px;padding:0 11px;border-radius:7px;background:var(--sd);color:var(--so)}
+.h .chips [aria-pressed=true]{background:var(--lcd);color:var(--ink);font-weight:600}
+.h .nums{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.h .nums button{height:60px;border-radius:9px;background:var(--hi);box-shadow:0 4px 0 var(--sd);font-size:25px;font-weight:700}
+.h .nums [aria-checked=true]{background:var(--lcd);color:var(--ink);transform:translateY(4px);box-shadow:none}
+.h .go{width:100%;height:62px;border-radius:14px 14px 40px 14px;background:var(--key);color:var(--ki);font-size:20px;font-weight:800;box-shadow:0 5px 0 var(--kd)}
+.h .go:active{transform:translateY(5px);box-shadow:none}
+.h .alt{width:100%;height:50px;border-radius:10px;background:var(--hi);box-shadow:0 4px 0 var(--sd);font-weight:600}
+.h .card{flex:1;min-height:400px;background:var(--lcd);color:var(--ink);border:8px solid var(--sd);border-radius:12px;position:relative;overflow:hidden}
+.h .un{position:absolute;inset:0;padding:0 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;visibility:hidden;transition:visibility 0s .16s}
+.h .on .un{visibility:visible;transition-delay:0s}
+.h .w{font-size:82px;font-weight:700;line-height:1.05;white-space:nowrap}
+.h .px{position:absolute;inset:0;display:grid;grid-template-columns:repeat(11,1fr);grid-template-rows:repeat(13,1fr)}
+.h .px i{background:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 88%,var(--lcd));transition:opacity 0s calc(var(--d)*.4)}
+.h .px i.o{background:var(--o);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--o) 88%,var(--ink))}
+.h .on .px i{opacity:0;transition-delay:var(--d)}
+.h .px p{position:absolute;inset:auto 0 0;height:15.4%;display:grid;place-items:center;background:var(--ink);color:var(--lcd);font-size:27px}
+.h .on .px p{opacity:0}
+.h .res{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}
+.h .res .gang{width:100%;margin:26px 0 14px}.h .res .gang svg{width:58px;height:58px}
+.h .play .res .w[data-fit]{animation:type .5s steps(8) both}.h .play .gang svg:last-child{animation:blink .9s .6s steps(2,jump-none) both}.h .play .big{animation:show .01s 1.5s both}
+.h .big{font-size:36px;font-weight:700;line-height:1.1}
+@keyframes type{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes blink{0%,40%,80%{opacity:0}20%,60%,100%{opacity:1}}
+.h .vote{display:grid;gap:4px;font-size:25px;font-weight:700}.h .vote button{display:flex;align-items:center;gap:14px;height:72px;padding:0 12px;text-align:left}
+.h .vote svg{width:42px;height:42px;fill:currentColor;shape-rendering:crispEdges}.h .vote [aria-checked=true]{background:var(--ink);color:var(--lcd)}
+
+/* ===== Farbkombis ===== */
+.a .p0.ph{--table:#0f3d3e;--deep:#0a2f31;--felt:#1a5150;--paper:#f8f0dc;--red:#e2452e;--yolk:#f7bb36;--edge:#b57f14;--ink:#142526;--soft-t:#aecbc4;--lbl:#4d6464}
+.a .p1.ph{--table:#4a1f3d;--deep:#36132c;--felt:#663455;--paper:#fcefe4;--red:#ee7f45;--yolk:#93d6ba;--edge:#559479;--ink:#2a1023;--soft-t:#dcb6cd;--lbl:#75546a}
+.a .p2.ph{--table:#22347a;--deep:#17255c;--felt:#354a9b;--paper:#fbf4ea;--red:#ee6a95;--yolk:#ffd451;--edge:#ba9222;--ink:#141d47;--soft-t:#bcc8f2;--lbl:#545e8c}
+.a .p3.ph{--table:#7b2b24;--deep:#5c1c17;--felt:#984338;--paper:#fdf1da;--red:#1c6d74;--yolk:#f7c556;--edge:#b58427;--ink:#33110d;--soft-t:#f0c3b5;--lbl:#80534a}
+.h .p0.ph{--sh:#46557d;--sd:#303c5e;--hi:#596a99;--lcd:#c9d594;--ink:#232c17;--o:#8d9b5e;--key:#ff8577;--kd:#b54b42;--ki:#35100c;--so:#ccd4ec}
+.h .p1.ph{--sh:#5c3d7c;--sd:#40275a;--hi:#77569b;--lcd:#aee0c6;--ink:#15312a;--o:#6fa58d;--key:#ffd34f;--kd:#b98f1c;--ki:#33240a;--so:#dfcdf0}
+.h .p2.ph{--sh:#8c2e39;--sd:#661c27;--hi:#a84853;--lcd:#f3e0a2;--ink:#3b2013;--o:#b99a62;--key:#86d8cb;--kd:#4a978b;--ki:#0c2f2a;--so:#f5ccc9}
+.h .p3.ph{--sh:#3d3633;--sd:#282220;--hi:#574d48;--lcd:#f4aa45;--ink:#2f1a06;--o:#a86c22;--key:#f4e7d0;--kd:#a99a80;--ki:#2f2620;--so:#d6c9bf}
+.h .p4.ph{--sh:#2f5a45;--sd:#1f3f30;--hi:#3f6f56;--lcd:#f0e3b4;--ink:#26301c;--o:#b0a56f;--key:#f7935f;--kd:#b15d31;--ki:#3a1705;--so:#c5dccf}
+.h .p5.ph{--sh:#14606b;--sd:#0d444d;--hi:#1f7480;--lcd:#ffd9c2;--ink:#3b1a1a;--o:#cf9478;--key:#ffd05a;--kd:#b98c1d;--ki:#33240a;--so:#bfe2e4}
+.h .p6.ph{--sh:#a12f63;--sd:#78204a;--hi:#b5467a;--lcd:#cfe6f5;--ink:#16283c;--o:#86a6bf;--key:#ffe07a;--kd:#b99a30;--ki:#35290a;--so:#fbd8e6}
+.h .p7.ph{--sh:#232b4d;--sd:#161c36;--hi:#37426e;--lcd:#8fd8e8;--ink:#0c2530;--o:#4f97a8;--key:#ff8fa3;--kd:#b85468;--ki:#3b0c18;--so:#c0c9ea}
+.pal{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;max-width:760px;margin-top:18px}
+.pal button{text-align:left;padding:8px 8px 10px;border-radius:14px;background:#3a3a3d;font-weight:600}
+.pal button[aria-pressed=true]{background:#f4f4f2;color:#1d1d1f}
+.pal .sw{margin:0 0 8px;height:34px;max-width:none}
+.dir .cmp{padding-top:28px}.dir .cmp h3{font:600 21px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.01em}
+.ph{transition:background-color .25s}
+.cap b{color:#fff}
+.a .p1 .line .x b,.a .p2 .line .x b{color:var(--ink)}
+@media (prefers-reduced-motion:reduce){
+  *,*::before{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="p" viewBox="0 0 24 30"><path d="M12 0a6.6 6.6 0 0 1 4.3 11.6c1.2 5 4.9 8.3 6.2 13.6.6 2.5-.700 4.8-3.3 4.800H4.800c-2.6 0-3.9-2.3-3.3-4.800C2.8 19.9 6.5 16.6 7.7 11.600A6.6 6.6 0 0 1 12 0Z"/></symbol></svg>
+
+<div class="head"><h1>Farbkombis für Imposter</h1><p>Handheld in acht Farben, jetzt mit normaler Schrift und Pixelschrift nur auf der Karte. Darunter Spielkarton in vier Farben. Gedrückt halten funktioniert überall. Wörter und Namen sind Beispiele.</p></div>
+<div class="bar">
+  <nav aria-label="Designs"><a href="#handheld">Handheld</a><a href="#spielkarton">Spielkarton</a></nav>
+  <div class="role" role="group" aria-label="Rolle"><button id="r0" aria-pressed="true">Mitspieler</button><button id="r1" aria-pressed="false">Imposter</button></div>
+</div>
+
+<section class="dir h" id="handheld">
+  <header><h2>Handheld</h2><p>Tippe auf eine Farbkombi, dann färben sich alle vier Screens um.</p><div class="pal" data-pal="h" role="group" aria-label="Farbkombi"></div></header>
+  <div class="row">
+    <figure><figcaption>Einrichten</figcaption><div class="ph p0">
+      <div class="lcd"><h3>Imposter</h3><div class="gang" data-gang></div></div>
+      <div class="top"><span>Raum</span><span class="stp">4827<button class="k" style="font-size:16px">Zufällig</button></span></div>
+      <div class="top so"><span>Kategorien</span><span>693 Wörter</span></div><div class="chips" data-chips></div>
+      <div class="so">Ich bin Spieler</div><div class="nums" data-pick></div>
+      <div class="sp"></div><button class="go">Spiel starten</button><button class="alt">Einladungslink teilen</button></div></figure>
+    <figure><figcaption>Spiel: Display gedrückt halten</figcaption><div class="ph p0">
+      <div class="top"><h3 style="font-size:40px">Runde <span data-round>3</span></h3><span class="so" style="text-align:right">Raum 4827<br>Du bist Spieler 2</span></div>
+      <div class="card" data-card tabindex="0" role="button" aria-label="Gedrückt halten, um deine Rolle zu sehen"><div class="un"><span data-cat></span><span class="w" data-word></span></div><div class="px" data-px></div></div>
+      <div class="top"><span><span data-start>Spieler 4</span> beginnt</span><span>Prüfcode <span data-check>7XA</span></span></div>
+      <div class="two"><button class="alt">Zurück</button><button class="alt">Auflösen</button></div><button class="go" data-next>Nächste Runde</button></div></figure>
+    <figure><figcaption>Auflösung <button data-replay>Nochmal abspielen</button></figcaption><div class="ph p0">
+      <h3 style="font-size:40px">Runde 3</h3><div class="lcd res"><span>Das Wort war</span><span class="w" data-fit>Korkenzieher</span><div class="gang" data-gang></div><div class="big">Spieler 4 war der Imposter</div></div>
+      <div class="two"><button class="alt">Zurück</button><button class="alt">Karte zeigen</button></div><button class="go">Nächste Runde</button></div></figure>
+    <figure><figcaption>Abstimmung, kommt später mit dem Online-Raum</figcaption><div class="ph p0">
+      <div class="top"><h3 style="font-size:40px">Wer ist es?</h3></div><div class="lcd"><span>2 von 4 eingeloggt</span><div class="vote" data-vote="face" style="margin-top:12px"></div></div><div class="sp"></div><button class="go">Einloggen</button></div></figure>
+  </div>
+<header class="cmp"><h3>Alle Farben nebeneinander</h3></header><div class="row" data-cmp="h"></div></section>
+
+<section class="dir a" id="spielkarton">
+  <header><h2>Spielkarton</h2><p>Tippe auf eine Farbkombi, dann färben sich alle vier Screens um.</p><div class="pal" data-pal="a" role="group" aria-label="Farbkombi"></div></header>
+  <div class="row">
+    <figure><figcaption>Einrichten</figcaption><div class="ph p0">
+      <div><h3>Imposter</h3><div class="crew" data-crew></div></div>
+      <div class="f"><div class="lb">Raumcode</div><div class="in">4827<button>Zufällig</button></div></div>
+      <div class="f"><div class="lb"><span>Kategorien</span><span>693 Wörter</span></div><div class="chips" data-chips></div></div>
+      <div class="f"><div class="lb">Ich bin Spieler</div><div class="pawns" data-pick="pawn"></div></div>
+      <div class="sp"></div><button class="go">Spiel starten</button><button class="alt">Einladungslink teilen</button></div></figure>
+    <figure><figcaption>Spiel: Karte gedrückt halten</figcaption><div class="ph p0">
+      <div class="top"><div><div class="rnd">Runde <span data-round>3</span></div><div class="lb">Raum 4827, 4 Spieler</div></div><div class="me"><span class="lb">Du bist</span><span class="pawn"><svg><use href="#p"/></svg><b>2</b></span></div></div>
+      <div class="card" data-card tabindex="0" role="button" aria-label="Gedrückt halten, um deine Rolle zu sehen"><div class="in3"><div class="fc bk" data-back></div><div class="fc ft"><small data-cat></small><small data-cat aria-hidden="true"></small><span class="w" data-word></span></div></div></div>
+      <div class="facts"><span><span data-start>Spieler 4</span> beginnt</span><span><span class="lb">Prüfcode</span> <span data-check>7XA</span></span></div>
+      <div class="two"><button class="alt">Zurück</button><button class="alt">Auflösen</button></div><button class="go" data-next>Nächste Runde</button></div></figure>
+    <figure><figcaption>Auflösung <button data-replay>Nochmal abspielen</button></figcaption><div class="ph p0">
+      <div class="top"><div class="rnd">Runde 3</div></div>
+      <div class="sol"><span class="lb">Das Wort war</span><span class="w" data-fit>Korkenzieher</span></div>
+      <div class="sp"></div><div class="line" data-line></div><div class="big">Spieler 4 war der Imposter</div><div class="sp"></div>
+      <div class="two"><button class="alt">Zurück</button><button class="alt">Karte zeigen</button></div><button class="go">Nächste Runde</button></div></figure>
+    <figure><figcaption>Abstimmung, kommt später mit dem Online-Raum</figcaption><div class="ph p0">
+      <div><div class="rnd">Wer ist es?</div><div class="lb">2 von 4 eingeloggt</div></div><div class="vote" data-vote="pawn"></div><div class="sp"></div><button class="go">Einloggen</button></div></figure>
+  </div>
+<header class="cmp"><h3>Alle Farben nebeneinander</h3></header><div class="row" data-cmp="a"></div></section>
+
+
+<script>
+{
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  // Federkurve nach Apple-Werten (Daempfung, Ansprechzeit) als linear()-Easing
+  const spring = (z, resp, dur) => {
+    const w = 2 * Math.PI / resp, wd = w * Math.sqrt(1 - z * z), pts = [];
+    for (let i = 0; i <= 40; i++) {
+      const t = dur * i / 40;
+      pts.push((1 - Math.exp(-z * w * t) * (Math.cos(wd * t) + z * w / wd * Math.sin(wd * t))).toFixed(4));
+    }
+    pts[40] = 1;
+    return `linear(${pts})`;
+  };
+  if (CSS.supports("transition-timing-function", "linear(0, 1)")) {
+    document.documentElement.style.setProperty("--ease", spring(.72, .4, .55));
+    document.documentElement.style.setProperty("--soft", spring(.98, .34, .5));
+  }
+
+  const pawn = (n) => `<span class="pawn"><svg><use href="#p"/></svg><b>${n}</b></span>`;
+  const ring = '<svg class="ring" viewBox="0 0 100 60" preserveAspectRatio="none"><path pathLength="100" vector-effect="non-scaling-stroke" d="M62 5C30-1 4 10 5 32c1 20 30 26 56 23 24-3 36-14 34-29C93 9 66 2 38 7"/></svg>';
+  // Pixelgesichter, das letzte traegt eine Maske
+  const face = (m) => {
+    const rows = m ? ["01111110", "11111111", "10011001", "10111101", "11111111", "11111111", "11000011", "01111110"] : ["01111110", "11111111", "11011011", "11011011", "11111111", "10111101", "11000011", "01111110"];
+    return `<svg viewBox="0 0 8 8">${rows.map((r, y) => [...r].map((c, x) => +c ? `<rect x="${x}" y="${y}" width="1.02" height="1.02"/>` : "").join("")).join("")}</svg>`;
+  };
+  $$("[data-gang]").forEach((e) => { e.innerHTML = face() + face() + face() + face(1); });
+  $$("[data-ringline]").forEach((e) => { e.innerHTML = [1, 2, 3, 4].map((n) => `<span class="${n === 4 ? "x" : ""}">${n}${n === 4 ? ring : ""}</span>`).join(""); });
+  const mark = ["...........", "...........", "...#####...", "..##...##..", "..##...##..", ".......##..", ".....###...", "....##.....", "....##.....", "...........", "....##....."];
+  $$("[data-px]").forEach((e) => { e.innerHTML = Array.from({ length: 143 }, (_, i) => `<i class="${mark[i / 11 | 0]?.[i % 11] === "#" ? "o" : ""}" style="--d:${i * 67 % 143 * 2}ms"></i>`).join("") + "<p>Gedrückt halten</p>"; });
+  const cats = ["Essen & Trinken", "Orte", "Tiere", "Berufe", "Gegenstände", "Natur & Wetter", "Party", "Memes"];
+  $$("[data-chips]").forEach((e) => { e.innerHTML = cats.map((c, i) => `<button aria-pressed="${i < 6}">${c.replace("&", "&amp;")}</button>`).join(""); });
+  $$("[data-crew]").forEach((e) => { e.innerHTML = '<svg><use href="#p"/></svg>'.repeat(6); });
+  $$("[data-back]").forEach((e) => { e.innerHTML = Array.from({ length: 42 }, (_, i) => `<svg class="${i === 22 ? "odd" : ""}"><use href="#p"/></svg>`).join("") + "<p>Gedrückt halten</p>"; });
+  $$("[data-bars]").forEach((e) => { e.innerHTML = [0, 1, 2, 3, 4, 5].map((i) => `<i style="--i:${i}">${i === 5 ? "Gedrückt halten" : ""}</i>`).join(""); });
+  $$("[data-line]").forEach((e) => { e.innerHTML = [1, 2, 3, 4].map((n) => pawn(n).replace('"pawn"', n === 4 ? '"pawn x"' : '"pawn"')).join(""); });
+  $$("[data-pick]").forEach((e) => { e.innerHTML = [1, 2, 3, 4].map((n) => `<button role="radio" aria-label="Spieler ${n}" aria-checked="${n === 2}">${{ pawn: pawn(n), ring: n + ring }[e.dataset.pick] ?? n}</button>`).join(""); });
+  $$("[data-vote]").forEach((e) => { e.innerHTML = ["Lena", "Mia", "Jonas"].map((n, i) => `<button role="radio" aria-checked="${i === 1}">${{ pawn: '<svg><use href="#p"/></svg>', face: face() }[e.dataset.vote] ?? ""}${n}${{ ring, tally: '<span class="tally"><i></i></span>' }[e.dataset.vote] ?? ""}${e.closest(".c") ? "<i></i>" : ""}</button>`).join(""); });
+
+  const pals = {"a": [{"n": "Petrol", "d": "Das Original. Petrol, rote Karte, gelbe Knöpfe.", "c": ["#0f3d3e", "#1a5150", "#e2452e", "#f7bb36", "#f8f0dc"]}, {"n": "Pflaume", "d": "Warm und etwas eleganter, mit Aprikose und Mint.", "c": ["#4a1f3d", "#663455", "#ee7f45", "#93d6ba", "#fcefe4"]}, {"n": "Kaugummi", "d": "Die fröhlichste: Königsblau, Pink und Sonnengelb.", "c": ["#22347a", "#354a9b", "#ee6a95", "#ffd451", "#fbf4ea"]}, {"n": "Ziegel", "d": "Das Original umgedreht: roter Tisch, Karte in Petrol.", "c": ["#7b2b24", "#984338", "#1c6d74", "#f7c556", "#fdf1da"]}], "h": [{"n": "Jeans", "d": "Das Original. Jeansblau, grünes Display, Koralle.", "c": ["#46557d", "#303c5e", "#c9d594", "#232c17", "#ff8577"]}, {"n": "Traube", "d": "Wie die durchsichtigen lila Konsolen von früher, Display in Mint.", "c": ["#5c3d7c", "#40275a", "#aee0c6", "#15312a", "#ffd34f"]}, {"n": "Kirsche", "d": "Kräftiges Rot, cremegelbes Display und türkise Haupttaste.", "c": ["#8c2e39", "#661c27", "#f3e0a2", "#3b2013", "#86d8cb"]}, {"n": "Bernstein", "d": "Die dunkelste: braungraues Gehäuse, Display leuchtet orange.", "c": ["#3d3633", "#282220", "#f4aa45", "#2f1a06", "#f4e7d0"]}, {"n": "Tanne", "d": "Waldgrün mit cremefarbenem Display und oranger Haupttaste.", "c": ["#2f5a45", "#1f3f30", "#f0e3b4", "#26301c", "#f7935f"]}, {"n": "Lagune", "d": "Türkis wie Meerwasser, Display in Pfirsich, sonnengelbe Taste.", "c": ["#14606b", "#0d444d", "#ffd9c2", "#3b1a1a", "#ffd05a"]}, {"n": "Himbeere", "d": "Die auffälligste: kräftiges Pink, eisblaues Display, helles Gelb.", "c": ["#a12f63", "#78204a", "#cfe6f5", "#16283c", "#ffe07a"]}, {"n": "Mitternacht", "d": "Dunkles Nachtblau, das Display leuchtet hellblau, Taste in Rosa.", "c": ["#232b4d", "#161c36", "#8fd8e8", "#0c2530", "#ff8fa3"]}]};
+  $$("[data-pal]").forEach((e) => {
+    const k = e.dataset.pal, list = pals[k], dir = e.closest(".dir");
+    const screens = $$(".row:not([data-cmp]) .ph", dir);
+    e.innerHTML = list.map((p, i) => `<button id="${k}${i}" aria-pressed="${i === 0}"><span class="sw">${p.c.map((c) => `<i style="background:${c}"></i>`).join("")}</span>${p.n}</button>`).join("");
+    $$("button", e).forEach((b, i) => b.addEventListener("click", () => {
+      $$("button", e).forEach((x) => x.setAttribute("aria-pressed", x === b));
+      screens.forEach((s) => { s.className = "ph p" + i; });
+    }));
+    const cmp = dir.querySelector("[data-cmp]");
+    list.forEach((p, i) => {
+      const f = screens[1].parentNode.cloneNode(true);
+      f.querySelector(".ph").className = "ph p" + i;
+      const cap = f.querySelector("figcaption");
+      cap.className = "cap"; cap.innerHTML = `<span><b>${p.n}.</b> ${p.d}</span>`;
+      cmp.append(f);
+    });
+  });
+
+  document.addEventListener("click", (ev) => {
+    const b = ev.target.closest("button");
+    if (!b) return;
+    if (b.closest("[data-chips]")) b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true");
+    if (b.getAttribute("role") === "switch") b.setAttribute("aria-checked", b.getAttribute("aria-checked") !== "true");
+    if (b.getAttribute("role") === "radio") {
+      const all = [...b.parentNode.children];
+      all.forEach((x) => x.setAttribute("aria-checked", x === b));
+      b.parentNode.style.setProperty("--n", all.indexOf(b));
+    }
+    if (b.dataset.replay !== undefined) {
+      const ph = b.closest("figure").querySelector(".ph");
+      ph.classList.remove("play"); void ph.offsetWidth; ph.classList.add("play");
+    }
+  });
+
+  // Wort so gross wie moeglich, ohne die Karte zu sprengen
+  const fit = (e) => {
+    e.style.fontSize = "";
+    const box = e.parentNode, cs = getComputedStyle(box);
+    const room = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const range = document.createRange(); range.selectNodeContents(e);
+    const size = parseFloat(getComputedStyle(e).fontSize), w = e.scrollWidth > e.clientWidth ? e.scrollWidth : e.offsetWidth;
+    if (w > room) e.style.fontSize = size * room / w * .98 + "px";
+  };
+  const rounds = [["Korkenzieher", "Gegenstände", "Spieler 4", "7XA"], ["Leuchtturm", "Orte", "Spieler 1", "K2M"], ["Faultier", "Tiere", "Du", "9RD"], ["Weihnachtsmarkt", "Orte", "Spieler 3", "4HT"]];
+  let n = 0, imp = false;
+  const draw = () => {
+    const [w, c, s, k] = rounds[n % 4];
+    $$("[data-word]").forEach((e) => { e.textContent = imp ? "Imposter" : w; });
+    $$("[data-cat]").forEach((e) => { e.textContent = c; });
+    $$("[data-start]").forEach((e) => { e.textContent = s; });
+    $$(".dir [data-start]").forEach((e) => { e.nextSibling.textContent = s === "Du" ? " beginnst" : " beginnt"; });
+    $$("[data-check]").forEach((e) => { e.textContent = k; });
+    $$("[data-round]").forEach((e) => { e.textContent = 3 + n; });
+    $$("[data-tally]").forEach((e) => { e.innerHTML = "<i></i>".repeat((3 + n - 1) % 5 + 1); });
+    $$("[data-word],[data-fit]").forEach(fit);
+  };
+  const role = (v) => { imp = v; r0.setAttribute("aria-pressed", !v); r1.setAttribute("aria-pressed", v); draw(); };
+  const r0 = document.getElementById("r0"), r1 = document.getElementById("r1");
+  r0.onclick = () => role(false); r1.onclick = () => role(true);
+  $$("[data-next]").forEach((b) => b.addEventListener("click", () => {
+    n++; draw();
+    const c = b.closest(".ph").querySelector(".a .in3");
+    if (c) { c.classList.remove("deal"); void c.offsetWidth; c.classList.add("deal"); }
+  }));
+
+  $$("[data-card]").forEach((c) => {
+    const set = (v) => c.classList.toggle("on", v);
+    c.addEventListener("pointerdown", (e) => {
+      if (e.button > 0) return;
+      const r = c.getBoundingClientRect();
+      c.style.setProperty("--x", e.clientX - r.left + "px"); c.style.setProperty("--y", e.clientY - r.top + "px");
+      try { c.setPointerCapture(e.pointerId); } catch {}
+      set(true);
+    });
+    for (const t of ["pointerup", "pointercancel", "lostpointercapture", "keyup", "blur"]) c.addEventListener(t, () => set(false));
+    c.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); set(true); } });
+    c.addEventListener("contextmenu", (e) => e.preventDefault());
+  });
+  draw();
+  document.fonts.ready.then(draw);
+  addEventListener("resize", draw);
+}
+</script>
+</body>
+</html>

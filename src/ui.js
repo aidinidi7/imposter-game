@@ -1,5 +1,6 @@
 // Alles, was das DOM anfasst. Kennt keine Spielregeln, meldet nur Eingaben per Callback.
 import { MAX_PLAYERS, MIN_PLAYERS } from "./game.js";
+import { createCover, createCrew } from "./pixels.js";
 
 const $ = (id) => document.getElementById(id);
 const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -17,6 +18,16 @@ function openDialog(dialog) {
   });
 }
 
+/**
+ * Setzt ein Wort und merkt sich in --chars, wie viel Platz es braucht. Daraus berechnet das CSS
+ * die groesste Schrift, bei der nichts umbricht. Lange Titel zaehlen mit, damit sie nicht ausufern.
+ */
+function setWord(target, word) {
+  const longestPart = Math.max(...word.split(/[\s-]+/).map((part) => part.length));
+  target.style.setProperty("--chars", Math.max(longestPart, Math.ceil(word.length / 2)));
+  target.textContent = word;
+}
+
 /** Button reagiert nach einem Tipp kurz nicht, damit ein Doppeltipp nicht zwei Runden weiterspringt. */
 function onClickWithCooldown(button, handler, ms = 1000) {
   button.addEventListener("click", () => {
@@ -31,6 +42,9 @@ function onClickWithCooldown(button, handler, ms = 1000) {
 export function createUi({
   categories, defaults, onStart, onInvite, onRandomCode, onNext, onPrev, onSetRound, onSettings,
 }) {
+  // Ohne Touch-Listener zeigt iOS den gedrueckten Zustand (:active) der Tasten nicht an.
+  document.addEventListener("touchstart", () => {}, { passive: true });
+
   // Tipp auf den abgedunkelten Hintergrund schliesst jeden Dialog.
   document.querySelectorAll("dialog").forEach((dialog) => {
     dialog.addEventListener("click", (event) => {
@@ -42,6 +56,7 @@ export function createUi({
     setup: $("screen-setup"),
     game: $("screen-game"),
     form: $("setup-form"),
+    brandCrew: $("brand-crew"),
     summary: $("room-summary"),
     summaryCode: $("summary-code"),
     summaryDetails: $("summary-details"),
@@ -58,13 +73,13 @@ export function createUi({
     info: $("setup-info"),
     metaRoom: $("meta-room"),
     metaPlayer: $("meta-player"),
-    metaVersion: $("meta-version"),
     round: $("round-number"),
     starter: $("round-starter"),
     check: $("round-check"),
     solution: $("solution"),
     solutionWord: $("solution-word"),
     solutionImposter: $("solution-imposter"),
+    solutionCrew: $("solution-crew"),
     resolve: $("btn-resolve"),
     card: $("card"),
     cardCategory: $("card-category"),
@@ -103,6 +118,7 @@ export function createUi({
       return button;
     });
     el.picker.replaceChildren(...buttons);
+    el.brandCrew.replaceChildren(...createCrew(draft.playerCount, draft.playerCount));
   }
 
   function renderCategories() {
@@ -189,6 +205,8 @@ export function createUi({
   });
 
   // ---------- Karte: nur sichtbar, solange der Finger drauf ist ----------
+
+  $("card-cover").replaceChildren(...createCover());
 
   function setRevealed(revealed) {
     el.card.classList.toggle("is-revealed", revealed);
@@ -330,22 +348,22 @@ export function createUi({
       el.info.hidden = false;
     },
 
-    showGame({ roomCode, playerCount, playerNumber, round, role, starter, check, solution, version }) {
+    showGame({ roomCode, playerCount, playerNumber, round, role, starter, check, solution }) {
       el.metaRoom.textContent = `Raum ${roomCode}, ${playerCount} Spieler`;
       el.metaPlayer.textContent = playerNumber;
-      el.metaVersion.textContent = version;
       el.round.textContent = round;
       el.starter.textContent = starter === playerNumber ? "Du" : `Spieler ${starter}`;
       el.check.textContent = check;
 
-      el.solutionWord.textContent = solution.word;
+      setWord(el.solutionWord, solution.word);
+      el.solutionCrew.replaceChildren(...createCrew(playerCount, solution.imposter));
       el.solutionImposter.textContent = solution.imposter === playerNumber
         ? "Du"
         : `Spieler ${solution.imposter}`;
       renderHelpWord(el.solutionHelpWord, solution.helpWord, "Hilfswort war");
 
-      el.card.classList.toggle("is-imposter", role.isImposter);
-      el.cardWord.textContent = role.isImposter ? "Imposter" : role.word;
+      // Bewusst kein eigenes Aussehen fuer den Imposter: Sitznachbarn wuerden es sofort sehen.
+      setWord(el.cardWord, role.isImposter ? "Imposter" : role.word);
       el.cardCategory.textContent = role.category
         ? (role.isImposter ? `Kategorie: ${role.category}` : role.category)
         : "";

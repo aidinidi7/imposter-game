@@ -105,7 +105,6 @@ function renderGame() {
       // In der Aufloesung nur zeigen, wenn Hilfswoerter in dieser Runde an waren.
       helpWord: state.showHelpWordToImposter ? roundInfo.helpWord : null,
     },
-    version: WORDLIST_VERSION,
   });
   keepScreenOn(true);
 }

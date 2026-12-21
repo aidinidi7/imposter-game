@@ -1,0 +1,129 @@
+/*
+  Fertige Farbkombis fuer das Handheld-Design. Diese Datei wird von der App nicht geladen.
+
+  Umstellen: den Inhalt einer Kombi in den ersten :root-Block von style.css kopieren und
+  den Wert von --bg auch hier eintragen:
+    index.html            <meta name="theme-color">
+    manifest.webmanifest  background_color und theme_color
+  Icons und Startbilder: Farben oben in tools/make_icons.py anpassen und das Skript neu ausfuehren.
+*/
+
+/* Jeans: Das Original. Jeansblau, gruenes Display, Koralle. */
+.handheld-jeans {
+  --text: #f3f4fb;
+  --bg: #46557d;
+  --surface: #303c5e;
+  --key: #596a99;
+  --muted: #ccd4ec;
+  --lcd: #c9d594;
+  --lcd-ink: #232c17;
+  --lcd-dim: #8d9b5e;
+  --accent: #ff8577;
+  --accent-edge: #b54b42;
+  --accent-ink: #35100c;
+}
+
+/* Traube: Wie die durchsichtigen lila Konsolen von frueher, Display in Mint. */
+.handheld-traube {
+  --text: #f3f4fb;
+  --bg: #5c3d7c;
+  --surface: #40275a;
+  --key: #77569b;
+  --muted: #dfcdf0;
+  --lcd: #aee0c6;
+  --lcd-ink: #15312a;
+  --lcd-dim: #6fa58d;
+  --accent: #ffd34f;
+  --accent-edge: #b98f1c;
+  --accent-ink: #33240a;
+}
+
+/* Kirsche: Kraeftiges Rot, cremegelbes Display und tuerkise Haupttaste. */
+.handheld-kirsche {
+  --text: #f3f4fb;
+  --bg: #8c2e39;
+  --surface: #661c27;
+  --key: #a84853;
+  --muted: #f5ccc9;
+  --lcd: #f3e0a2;
+  --lcd-ink: #3b2013;
+  --lcd-dim: #b99a62;
+  --accent: #86d8cb;
+  --accent-edge: #4a978b;
+  --accent-ink: #0c2f2a;
+}
+
+/* Bernstein: Die dunkelste: braungraues Gehaeuse, Display leuchtet orange. */
+.handheld-bernstein {
+  --text: #f3f4fb;
+  --bg: #3d3633;
+  --surface: #282220;
+  --key: #574d48;
+  --muted: #d6c9bf;
+  --lcd: #f4aa45;
+  --lcd-ink: #2f1a06;
+  --lcd-dim: #a86c22;
+  --accent: #f4e7d0;
+  --accent-edge: #a99a80;
+  --accent-ink: #2f2620;
+}
+
+/* Tanne: Waldgruen mit cremefarbenem Display und oranger Haupttaste. */
+.handheld-tanne {
+  --text: #f3f4fb;
+  --bg: #2f5a45;
+  --surface: #1f3f30;
+  --key: #3f6f56;
+  --muted: #c5dccf;
+  --lcd: #f0e3b4;
+  --lcd-ink: #26301c;
+  --lcd-dim: #b0a56f;
+  --accent: #f7935f;
+  --accent-edge: #b15d31;
+  --accent-ink: #3a1705;
+}
+
+/* Lagune: Tuerkis wie Meerwasser, Display in Pfirsich, sonnengelbe Taste. */
+.handheld-lagune {
+  --text: #f3f4fb;
+  --bg: #14606b;
+  --surface: #0d444d;
+  --key: #1f7480;
+  --muted: #bfe2e4;
+  --lcd: #ffd9c2;
+  --lcd-ink: #3b1a1a;
+  --lcd-dim: #cf9478;
+  --accent: #ffd05a;
+  --accent-edge: #b98c1d;
+  --accent-ink: #33240a;
+}
+
+/* Himbeere: Die auffaelligste: kraeftiges Pink, eisblaues Display, helles Gelb. */
+.handheld-himbeere {
+  --text: #f3f4fb;
+  --bg: #a12f63;
+  --surface: #78204a;
+  --key: #b5467a;
+  --muted: #fbd8e6;
+  --lcd: #cfe6f5;
+  --lcd-ink: #16283c;
+  --lcd-dim: #86a6bf;
+  --accent: #ffe07a;
+  --accent-edge: #b99a30;
+  --accent-ink: #35290a;
+}
+
+/* Mitternacht (aktiv): Dunkles Nachtblau, das Display leuchtet hellblau, Taste in Rosa. */
+.handheld-mitternacht {
+  --text: #f3f4fb;
+  --bg: #232b4d;
+  --surface: #161c36;
+  --key: #37426e;
+  --muted: #c0c9ea;
+  --lcd: #8fd8e8;
+  --lcd-ink: #0c2530;
+  --lcd-dim: #4f97a8;
+  --accent: #ff8fa3;
+  --accent-edge: #b85468;
+  --accent-ink: #3b0c18;
+}

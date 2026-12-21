@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Imposter Designrichtungen</title>
+<meta name="claude:search" content="Sechs Designrichtungen für eine Imposter-Wortspiel-App als anfassbare Handy-Entwürfe: Spielkarton, Zettelchen, Bierdeckel, Handheld, Geschwärzt und Milchglas. Man hält die Karte gedrückt, um das Wort aufzudecken, wechselt die Rolle und vergleicht Farben, Schrift und Bewegung. UI mockup, style exploration, party game.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Caveat+Brush&family=Gabarito:wght@400..900&family=Patrick+Hand&family=Jersey+15&family=Zilla+Slab:wght@500;600&family=Sofia+Sans+Extra+Condensed:wght@400..900&display=swap">
+<style>
+:root{color-scheme:dark;--ease:cubic-bezier(.2,.8,.2,1);--soft:cubic-bezier(.2,.8,.2,1)}
+@property --r{syntax:"<length>";inherits:true;initial-value:0px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}@media(max-width:900px){html{scroll-padding-top:112px}}
+body{margin:0;background:#2b2b2d;color:#f4f4f2;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,[data-card]:focus-visible{outline:3px solid #fff;outline-offset:3px}
+svg{display:block}
+h1,h2,h3,p,dl,dd{margin:0}
+
+/* Rahmen der Seite, bewusst neutral */
+.head,.dir>header{padding:0 max(5vw,16px)}
+.head{padding-top:36px;padding-bottom:20px}
+.head h1{font-size:clamp(30px,6vw,44px);line-height:1.08;letter-spacing:-.02em;max-width:18ch}
+.head p{margin-top:12px;max-width:60ch;color:#c9c9c6}
+.bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:10px max(5vw,16px);background:#2b2b2d;border-bottom:1px solid #444447}
+.bar nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*max(5vw,16px));padding:0 max(5vw,16px)}
+.bar a{flex:none}.bar a,.role button{min-height:40px;padding:0 13px;display:flex;align-items:center;border-radius:10px;color:#f4f4f2;text-decoration:none;font-size:15px}
+.bar a{background:#3a3a3d}
+.role{display:flex;gap:2px;padding:2px;border-radius:12px;background:#1d1d1f}
+.role button[aria-pressed=true]{background:#f4f4f2;color:#1d1d1f;font-weight:600}
+.dir{padding:52px 0 20px}
+.dir h2{font-size:30px;line-height:1.1;letter-spacing:-.015em}
+.dir header p{margin-top:8px;max-width:64ch;color:#d6d6d3}
+.dir header .rec{color:#fff;font-weight:600}
+.sw{display:flex;margin-top:16px;height:28px;max-width:340px;border-radius:8px;overflow:hidden}
+.sw i{flex:1}
+.row{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:max(5vw,16px);padding:24px max(5vw,16px) 16px}
+figure{margin:0;flex:none;width:min(375px,calc(100vw - 32px));scroll-snap-align:start;display:flex;flex-direction:column;gap:12px}
+figcaption{display:flex;justify-content:space-between;gap:12px;color:#c9c9c6;font-size:14px;order:2}
+figcaption button{text-decoration:underline;text-underline-offset:3px;color:#fff}
+.ph{flex:1;min-height:740px;border-radius:34px;padding:30px 20px 22px;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.sp{flex:1}
+[data-card]{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;cursor:pointer}
+
+/* ===== A Spielkarton ===== */
+.a .ph{--table:#0f3d3e;--deep:#0a2f31;--felt:#1a5150;--paper:#f8f0dc;--red:#e2452e;--yolk:#f7bb36;--ink:#142526;--soft-t:#aecbc4;
+  background:var(--table);color:var(--paper);font-family:Gabarito,system-ui,sans-serif;font-size:17px;line-height:1.3;gap:18px}
+.a h3{font-size:56px;font-weight:900;line-height:.95;letter-spacing:-.025em}
+.a .crew{display:flex;gap:5px;align-items:flex-end;margin-top:14px}
+.a .crew svg{width:24px;height:30px;fill:var(--red)}
+.a .crew svg:nth-child(4){transform:rotate(180deg);fill:var(--yolk)}
+.a .lb{color:var(--soft-t);font-size:16px;font-weight:500}
+.a .f{display:grid;gap:9px}
+.a .f>div:first-child{display:flex;justify-content:space-between}
+.a .in{display:flex;background:var(--deep);border-radius:16px;align-items:center;padding:6px 6px 6px 18px;height:60px;font-size:26px;font-weight:700;letter-spacing:.06em}
+.a .in button{margin-left:auto;height:48px;padding:0 16px;border-radius:12px;background:var(--felt);font-size:16px;font-weight:600;letter-spacing:0}
+.a .chips{display:flex;flex-wrap:wrap;gap:7px}
+.a .chips button{min-height:42px;padding:0 13px;border-radius:12px;background:var(--deep);color:var(--soft-t);font-size:16px;font-weight:500}
+.a .chips button[aria-pressed=true]{background:var(--paper);color:var(--ink);font-weight:600}
+.a .pawns{display:flex;gap:6px}
+.a .pawns button{flex:1;display:grid;place-items:center;position:relative;height:78px;border-radius:14px}
+.pawn{position:relative;display:inline-grid;place-items:center}
+.pawn svg{width:56px;height:70px;fill:var(--felt);transition:fill .15s,transform .5s var(--ease)}
+.pawn b{position:absolute;bottom:9px;font-size:20px;font-weight:800;color:var(--paper)}
+.a [aria-checked=true] .pawn svg{fill:var(--yolk);transform:translateY(-4px) scale(1.06)}
+.a [aria-checked=true] .pawn b{color:var(--ink);transform:translateY(-3px)}
+.a .go{height:62px;border-radius:18px;background:var(--yolk);color:var(--ink);font-size:20px;font-weight:800;box-shadow:0 5px 0 #b57f14;transition:transform .09s,box-shadow .09s;width:100%}
+.a .go:active{transform:translateY(4px);box-shadow:0 1px 0 #b57f14}
+.a .alt{height:52px;border-radius:16px;background:var(--felt);font-size:17px;font-weight:600;width:100%;transition:transform .09s}
+.a .alt:active{transform:scale(.97)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.a .top{display:flex;justify-content:space-between;align-items:flex-start}
+.a .rnd{font-size:44px;font-weight:900;letter-spacing:-.02em;line-height:1}
+.a .me{display:flex;align-items:center;gap:8px}
+.a .me svg{fill:var(--yolk);width:44px;height:55px}.a .me b{color:var(--ink);bottom:6px;font-size:18px}
+.a .facts{display:flex;justify-content:space-between;font-weight:600}
+.a .card{flex:1;min-height:380px;perspective:1100px;display:flex}
+.a .in3{flex:1;position:relative;transform-style:preserve-3d;transition:transform .55s var(--ease)}
+.a .on .in3{transform:translateY(-6px) rotateY(180deg)}
+.a .fc{position:absolute;inset:0;border-radius:24px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 6px 0 var(--deep)}
+.a .bk{background:var(--red);border:10px solid var(--paper);display:grid;grid-template-columns:repeat(6,1fr);place-items:center;padding:10px 10px 68px}
+.a .bk svg{width:29px;height:36px;fill:var(--paper)}
+.a .bk svg.odd{transform:rotate(180deg)}
+.a .bk p{position:absolute;inset:auto 0 0;height:62px;display:grid;place-items:center;background:var(--paper);color:var(--ink);font-size:20px;font-weight:700}
+.a .ft{background:var(--paper);color:var(--ink);transform:rotateY(180deg);display:grid;place-items:center;padding:20px;text-align:center}
+.a .ft small{position:absolute;top:20px;left:22px;font-size:17px;font-weight:600}
+.a .ft small+small{top:auto;left:auto;bottom:20px;right:22px;transform:rotate(180deg)}
+.a .w{font-weight:900;letter-spacing:-.025em;line-height:1;white-space:nowrap;font-size:64px}
+.a .deal{animation:deal .5s var(--ease)}
+@keyframes deal{from{transform:translateX(110%) rotate(9deg)}}
+.a .sol{background:var(--paper);color:var(--ink);border-radius:24px;padding:34px 20px;text-align:center;display:grid;gap:8px;justify-items:center;box-shadow:0 6px 0 var(--deep)}
+.a .sol .lb{color:#4d6464}
+.a .line{display:flex;justify-content:center;gap:8px;margin-top:8px}
+.a .line svg{fill:var(--felt);width:66px;height:82px}
+.a .line b{bottom:12px;font-size:23px}
+.a .line .x svg{fill:var(--red);transform:rotate(180deg)}
+.a .line .x b{bottom:auto;top:12px}
+.a .big{font-size:38px;font-weight:900;letter-spacing:-.02em;text-align:center;line-height:1.05}
+.a .play .sol{animation:deal .5s var(--ease)}
+.a .play .x svg{animation:tip .75s .75s var(--ease) both}
+.a .play .big{animation:show .3s 1.1s both}
+@keyframes tip{from{transform:none;fill:#1a5150}}
+@keyframes show{from{opacity:0}}
+.a .vote{display:grid;gap:8px}
+.a .vote button{display:flex;align-items:center;gap:14px;min-height:78px;padding:0 18px;border-radius:18px;background:var(--deep);font-size:24px;font-weight:700;text-align:left}
+.a .vote svg{width:36px;height:45px;fill:var(--felt);transition:transform .5s var(--ease)}
+.a .vote [aria-checked=true]{background:var(--paper);color:var(--ink)}
+.a .vote [aria-checked=true] svg{fill:var(--red);transform:rotate(180deg)}
+
+/* ===== B Geschwaerzt ===== */
+.b .ph{--g:#3b1024;--rose:#ffc3cf;--mut:#e095a8;--hot:#ff5b38;--ln:#6d2c45;
+  background:var(--g);color:var(--rose);font-family:"Sofia Sans Extra Condensed","Arial Narrow",sans-serif;font-size:23px;line-height:1.15;font-weight:600;gap:16px;border-radius:14px}
+.b h3{font-size:min(124px,31vw);font-weight:900;line-height:.78;letter-spacing:-.025em;margin:6px 0 0 -4px}
+.b .red{display:inline-block;width:6.2em;height:.8em;background:var(--rose);vertical-align:-.06em}
+.b .ln{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:2px solid var(--ln);padding-top:12px}
+.b .ln>span{color:var(--mut)}
+.b .ln strong{font-size:52px;font-weight:900;line-height:.9;letter-spacing:.01em}
+.b .ln button{min-height:44px;min-width:44px;font-size:23px;font-weight:700;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.b .ln .st{font-size:44px;text-decoration:none;font-weight:700;line-height:1}
+.b .chips{display:flex;flex-wrap:wrap;gap:4px 5px}
+.b .chips button{font-size:29px;font-weight:700;min-height:42px;padding:0 9px;color:var(--mut)}
+.b .chips button[aria-pressed=true]{background:var(--rose);color:var(--g)}
+.b .nums{display:grid;grid-template-columns:repeat(4,1fr)}
+.b .nums button{font-size:72px;font-weight:900;line-height:1;height:80px;color:var(--mut)}
+.b .nums [aria-checked=true]{background:var(--rose);color:var(--g)}
+.b .go{width:100%;height:68px;background:var(--hot);color:#2a0716;font-size:34px;font-weight:800}
+.b .go:active{background:#ff8063}
+.b .alt{height:50px;font-size:25px;font-weight:700;border:2px solid var(--ln);width:100%}
+.b .alt:active{background:var(--ln)}
+.b .top{display:flex;justify-content:space-between;align-items:flex-end}
+.b .rnd{font-size:80px;font-weight:900;line-height:.78;letter-spacing:-.02em}
+.b .top p:last-child{text-align:right}
+.b .card{flex:1;min-height:390px;position:relative;margin:0 -20px;overflow:hidden}
+.b .un{position:absolute;inset:0;padding:24px 20px;display:flex;flex-direction:column;justify-content:center;gap:10px;visibility:hidden;transition:visibility 0s .16s}
+.b .on .un{visibility:visible;transition-delay:0s}
+.b .w{font-size:150px;font-weight:900;line-height:.85;letter-spacing:-.02em;white-space:nowrap}
+.b .bars{position:absolute;inset:0;display:grid;gap:7px;grid-template-rows:repeat(6,1fr)}
+.b .bars i{background:var(--rose);color:var(--g);font-style:normal;transform-origin:left;transition:transform .2s var(--soft);transition-delay:calc(var(--i)*12ms);display:flex;align-items:center;padding-left:20px;font-size:34px;font-weight:800}
+.b .bars i:nth-child(even){transform-origin:right}
+.b .on .bars i{transform:scaleX(0);transition-duration:.34s;transition-delay:calc(var(--i)*28ms)}
+.b .half{margin:0 -20px;padding:26px 20px;background:var(--rose);color:var(--g);flex:1.1;display:flex;flex-direction:column;justify-content:center;gap:8px;transform-origin:left}
+.b .up{flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.b .play .up .w{animation:wipe .45s var(--soft) both}
+.b .play .half{animation:slam .5s .8s var(--soft) both}
+@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 -5% 0 0)}}
+@keyframes slam{from{transform:scaleX(0)}}
+.b .vote{margin:0 -20px}
+.b .vote button{display:flex;align-items:center;width:100%;height:94px;padding:0 20px;border-top:2px solid var(--ln);font-size:78px;font-weight:900;line-height:1;letter-spacing:-.01em}
+.b .vote button:last-child{border-bottom:2px solid var(--ln)}
+.b .vote [aria-checked=true]{background:var(--rose);color:var(--g)}
+.b .t{font-size:62px;font-weight:900;line-height:.85}
+
+/* ===== C Milchglas ===== */
+.c .ph{--g:#1f2724;--s:#2d3733;--s2:#3b4742;--t:#f2f4ee;--mut:#adb9b1;--acc:#ffc0a0;--ink:#2a1a12;
+  background:var(--g);color:var(--t);font-family:-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",sans-serif;font-size:17px;line-height:1.35;gap:18px;border-radius:40px}
+.c h3{font-size:36px;font-weight:700;letter-spacing:-.022em;line-height:1.1}
+.c .mut{color:var(--mut);font-size:15px}
+.c .grp{background:var(--s);border-radius:18px;padding:0 16px}
+.c .grp>*{display:flex;align-items:center;min-height:54px;gap:12px;width:100%;text-align:left}
+.c .grp>*+*{border-top:1px solid var(--s2)}
+.c .grp .end{margin-left:auto;display:flex;align-items:center;gap:12px;color:var(--mut)}
+.c .grp .end b{color:var(--t);font-weight:600;font-size:19px}
+.c .txt{color:var(--acc)}
+.c .stp{display:flex;background:var(--s2);border-radius:10px}
+.c .stp button{width:46px;height:36px;font-size:21px}
+.c .sw1{width:52px;height:32px;border-radius:16px;background:var(--s2);padding:2px;margin-left:auto;transition:background .2s}
+.c .sw1::before{content:"";display:block;width:28px;height:28px;border-radius:50%;background:#fff;transition:transform .35s var(--soft)}
+.c .sw1[aria-checked=true]{background:#7fae93}.c .sw1[aria-checked=true]::before{transform:translateX(20px)}
+.c .seg{display:grid;grid-template-columns:repeat(4,1fr);background:var(--s);border-radius:16px;padding:4px;position:relative}
+.c .seg button{height:52px;font-size:20px;font-weight:600;position:relative}
+.c .seg::before{content:"";position:absolute;inset:4px auto 4px 4px;width:calc((100% - 8px)/4);border-radius:12px;background:var(--acc);transform:translateX(calc(var(--n)*100%));transition:transform .4s var(--soft)}
+.c .seg [aria-checked=true]{color:var(--ink)}
+.c .go{height:56px;border-radius:28px;background:var(--acc);color:var(--ink);font-weight:600;font-size:18px;width:100%}
+.c .alt{height:50px;border-radius:25px;background:var(--s);font-weight:500;width:100%}
+.c .go,.c .alt{transition:transform .1s ease-out}.c .go:active,.c .alt:active{transform:scale(.97)}
+.c .top{display:flex;justify-content:space-between;align-items:center}
+.c .pill{height:38px;border-radius:19px;background:var(--s);padding:0 15px;font-size:15px;display:flex;align-items:center}
+.c .card{flex:1;min-height:390px;position:relative;border-radius:34px;overflow:hidden;background:var(--s);transition:transform .4s var(--soft)}
+.c .card.on{transform:scale(1.015)}
+.c .un{position:absolute;inset:0 22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;opacity:0;transition:opacity .08s .1s}
+.c .on .un{opacity:1;transition-delay:0s}
+.c .w{font-size:52px;font-weight:700;letter-spacing:-.025em;line-height:1.1;white-space:nowrap}
+.c .frost{position:absolute;inset:0;background:#8fa99b;--r:0px;transition:--r .3s ease-in;-webkit-mask:radial-gradient(circle at var(--x,50%) var(--y,60%),#0000 var(--r),#000 calc(var(--r)*1.35));mask:radial-gradient(circle at var(--x,50%) var(--y,60%),#0000 var(--r),#000 calc(var(--r)*1.35))}
+.c .on .frost{--r:620px;transition:--r .6s cubic-bezier(.3,.1,.2,1)}
+.c .frost i{position:absolute;border-radius:50%;filter:blur(38px)}
+.c .frost i:nth-child(1){width:250px;height:250px;background:#f0a184;left:-60px;top:-30px}
+.c .frost i:nth-child(2){width:230px;height:250px;background:#4e7566;right:-50px;top:90px}
+.c .frost i:nth-child(3){width:260px;height:200px;background:#ecd6a0;left:10px;bottom:-70px}
+.c .frost p{position:absolute;inset:auto 0 34px;text-align:center;font-weight:600;font-size:18px;color:#1d2522}
+.c .sol{flex:1;border-radius:34px;background:var(--s);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:20px}
+.c .sol+.sol{background:var(--acc);color:var(--ink)}.c .sol+.sol .mut{color:#6b4734}
+.c .play .sol{animation:mat .6s var(--soft) both}.c .play .sol+.sol{animation-delay:.8s}
+@keyframes mat{from{opacity:0;filter:blur(18px);transform:scale(.94)}}
+.c .vote button{min-height:64px;font-size:19px}
+.c .vote i{margin-left:auto;width:26px;height:26px;border-radius:50%;border:2px solid #72817a}
+.c .vote [aria-checked=true] i{border:8px solid var(--acc)}
+
+
+/* ===== D Zettelchen ===== */
+.d .ph{--desk:#25378f;--dk:#1a2870;--pa:#fdfdf6;--gr:#ccd8f3;--ink:#1c2660;--red:#df2f3c;--so:#c5cff5;
+  background:var(--desk);color:var(--pa);font-family:"Patrick Hand","Segoe Print",cursive;font-size:20px;line-height:1.25;gap:16px;border-radius:26px}
+.d h3,.d .rnd,.d .w,.d .big{font-family:"Caveat Brush","Patrick Hand",cursive;font-weight:400;line-height:1}
+.d h3{font-size:62px}.d .rnd{font-size:50px}
+.d .pp{background:var(--pa) linear-gradient(var(--gr) 1px,#0000 1px) 0 0/22px 22px;background-image:linear-gradient(var(--gr) 1px,#0000 1px),linear-gradient(90deg,var(--gr) 1px,#0000 1px);background-size:22px 22px;color:var(--ink)}
+.d .sheet{margin:0 -6px;padding:18px 18px 22px;display:grid;gap:14px;transform:rotate(-.7deg)}
+.d .ln{display:flex;align-items:baseline;gap:10px}
+.d .ln b{flex:1;font:400 34px/1 "Caveat Brush",cursive;border-bottom:2px solid var(--ink);padding-left:8px}
+.d .ln button{min-height:44px;text-decoration:underline;color:var(--red);text-underline-offset:4px}
+.d .chips{display:grid;grid-template-columns:1fr 1fr}
+.d .chips button{display:flex;align-items:center;gap:9px;min-height:40px;text-align:left}
+.d .chips button::before{content:"";width:18px;height:18px;flex:none;border:2px solid var(--ink);border-radius:3px 5px 2px 4px}
+.d .chips button[aria-pressed=true]::before{background:linear-gradient(45deg,#0000 42%,var(--red) 42% 58%,#0000 58%),linear-gradient(-45deg,#0000 42%,var(--red) 42% 58%,#0000 58%);border-color:var(--ink)}
+.d .nums{margin-top:8px;display:grid;grid-template-columns:repeat(4,1fr)}
+.d .nums button{height:62px;font:400 40px/1 "Caveat Brush",cursive;position:relative}
+.ring{position:absolute;inset:-4px 4px;width:calc(100% - 8px);height:calc(100% + 8px);fill:none;stroke:var(--red);stroke-width:3.5;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;overflow:visible;opacity:0}
+[aria-checked=true] .ring,.d .x .ring{stroke-dashoffset:0;opacity:1;transition:stroke-dashoffset .4s cubic-bezier(.5,0,.2,1)}
+.d .go{width:100%;height:62px;background:var(--red);color:#fff;font:400 28px/1 "Caveat Brush",cursive;border-radius:255px 18px 225px 18px/18px 225px 18px 255px}
+.d .alt{width:100%;height:52px;border:2px solid var(--so);font-size:21px;border-radius:18px 225px 18px 255px/255px 18px 225px 18px}
+.d .go,.d .alt{transition:transform .1s ease-out}.d .go:active,.d .alt:active{transform:scale(.97) rotate(-.6deg)}
+.d .top{display:flex;justify-content:space-between;align-items:flex-end}.d .so{color:var(--so)}
+.d .card{flex:1;min-height:410px;display:grid;align-content:center;perspective:1200px}
+.d .note{position:relative;height:172px;margin:0 6px;transform-style:preserve-3d;transform:rotate(-3deg);transition:transform .45s var(--ease)}
+.d .on .note{transform:none}
+.d .mid{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:6px;text-align:center;padding:0 14px}
+.d .w{font-size:66px;white-space:nowrap}
+.d .fl{position:absolute;left:0;right:0;height:118px;transform-style:preserve-3d;transition:transform .32s var(--soft)}
+.d .fl span{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center}
+.d .fl span+span{transform:rotateX(180deg);background:#e8ebf5;color:var(--ink);font-size:23px}
+.d .f1{bottom:100%;transform-origin:bottom;transform:rotateX(-179.9deg)}
+.d .f2{top:100%;transform-origin:top;transform:rotateX(177deg)}
+.d .f1 span+span{background:#dde2f0}
+.d .on .f1{transform:none;transition-delay:.07s}.d .on .f2{transform:none}
+.d .sol{padding:30px 16px;text-align:center;display:grid;gap:6px;justify-items:center;transform:rotate(-1.2deg)}
+.d .line{display:flex;justify-content:space-around}.d .line span{position:relative;font:400 66px/76px "Caveat Brush",cursive;width:76px;text-align:center}
+.d .big{font-size:36px;text-align:center}
+.d .play .ring{animation:draw .6s .7s cubic-bezier(.5,0,.2,1) both}.d .play .sol .w{animation:wipe .6s linear both}.d .play .big{animation:show .3s 1.2s both}
+@keyframes draw{from{stroke-dashoffset:100;opacity:1}to{stroke-dashoffset:0;opacity:1}}
+.d .vote{padding:10px 18px}.d .vote button{display:block;position:relative;height:84px;padding:0 26px;font:400 46px/1 "Caveat Brush",cursive}
+
+/* ===== E Bierdeckel ===== */
+.e .ph{--w:#2d1b13;--w2:#432a1e;--foam:#fff2da;--blue:#2456a6;--beer:#eda63a;--ink:#24140c;--so:#d3b59f;
+  background:var(--w);color:var(--foam);font-family:"Zilla Slab",Georgia,serif;font-weight:500;font-size:18px;line-height:1.3;gap:18px;border-radius:30px}
+.e h3,.e .rnd,.e .w,.e .big,.e .go{font-family:"Alfa Slab One","Zilla Slab",serif;font-weight:400}
+.e h3{font-size:50px;line-height:1}.e .rnd{font-size:36px;line-height:1.05}.e .so{color:var(--so)}
+.e .f{display:grid;gap:9px}.e .f>div:first-child,.e .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.e .in{display:flex;align-items:center;justify-content:space-between;height:58px;border-radius:8px;background:var(--w2);padding:0 6px 0 16px;font:400 24px/1 "Alfa Slab One",serif;letter-spacing:.04em}
+.e .in button{height:46px;padding:0 14px;border-radius:5px;background:var(--w);font:600 17px/1 "Zilla Slab",serif;letter-spacing:0}
+.e .chips{display:flex;flex-wrap:wrap;gap:7px}.e .chips button{min-height:42px;padding:0 13px;border-radius:6px;background:var(--w2);color:var(--so);font-weight:600}
+.e .chips [aria-pressed=true]{background:var(--blue);color:#fff}
+.e .nums{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.e .nums button{aspect-ratio:1;border-radius:50%;background:var(--w2);color:var(--so);font:400 26px/1 "Alfa Slab One",serif;transition:transform .5s var(--ease)}
+.e .nums [aria-checked=true]{background:var(--foam);color:var(--blue);box-shadow:inset 0 0 0 5px var(--foam),inset 0 0 0 9px var(--blue);transform:rotate(-8deg) scale(1.05)}
+.e .go{width:100%;height:60px;border-radius:8px;background:var(--beer);color:var(--ink);font-size:20px}
+.e .alt{width:100%;height:52px;border-radius:8px;background:var(--w2);font-weight:600}
+.e .go,.e .alt{transition:transform .1s ease-out}.e .go:active,.e .alt:active{transform:scale(.97)}
+.tally{display:inline-flex;gap:6px;height:34px;position:relative}.tally i{width:4px;border-radius:2px;background:var(--beer);transform:rotate(4deg)}
+.tally i:nth-child(2n){transform:rotate(-3deg)}
+.tally i:nth-child(5){position:absolute;left:-5px;top:15px;width:48px;height:4px;transform:rotate(-24deg)}
+.e .card{flex:1;min-height:390px;position:relative;display:grid;place-items:center;perspective:900px}
+.e .un{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;opacity:0;transition:opacity .05s .14s;text-align:center}
+.e .on .un{opacity:1;transition-delay:0s}
+.e .un::before{content:"";position:absolute;width:300px;height:300px;border-radius:50%;border:5px solid var(--w2)}
+.e .un>*{position:relative}
+.e .w{font-size:46px;line-height:1.1;white-space:nowrap}
+.e .deck{width:min(335px,100%);aspect-ratio:1;transform-origin:50% 0;transition:transform .5s var(--ease);position:relative}
+.e .on .deck{transform:translateY(-8px) rotateX(80deg)}
+.e .deck svg{width:100%;height:100%}
+.e .sol{align-self:center;width:300px;height:300px;border-radius:50%;background:var(--foam);color:var(--blue);box-shadow:inset 0 0 0 9px var(--foam),inset 0 0 0 14px var(--blue);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0 30px}
+.e .sol span:first-child{color:var(--ink)}
+.e .big{font-size:29px;line-height:1.15;text-align:center;color:var(--beer)}
+.e .play .sol{animation:spin .6s var(--ease)}.e .play .big{animation:stamp .4s .8s var(--ease) both}
+@keyframes spin{from{transform:translateY(-90%) rotate(-50deg)}}@keyframes stamp{from{transform:scale(1.35);opacity:0}}
+.e .vote{display:grid;gap:9px}.e .vote button{display:flex;align-items:center;justify-content:space-between;height:74px;padding:0 18px;border-radius:8px;background:var(--w2);font:400 22px/1 "Alfa Slab One",serif}
+.e .vote [aria-checked=true]{background:var(--foam);color:var(--blue)}.e .vote .tally{opacity:0}.e .vote [aria-checked=true] .tally{opacity:1}.e .vote .tally i{background:var(--blue)}
+
+/* ===== F Handheld ===== */
+.h .ph{--sh:#46557d;--sd:#303c5e;--hi:#5f70a0;--lcd:#c9d594;--ink:#232c17;--key:#ff8577;--kd:#b54b42;--t:#f3f4fb;--so:#ccd4ec;
+  background:var(--sh);color:var(--t);font-family:"Jersey 15",ui-monospace,monospace;font-synthesis:none;font-size:23px;line-height:1.1;gap:16px;border-radius:22px 22px 64px 22px}
+.h .lcd{background:var(--lcd);color:var(--ink);border:8px solid var(--sd);border-radius:12px;padding:14px;position:relative}
+.h h3{font-size:66px;font-weight:700;line-height:1}
+.h .gang{display:flex;justify-content:space-between;margin-top:14px}.h .gang svg{width:42px;height:42px;fill:var(--ink);shape-rendering:crispEdges}
+.h .top{display:flex;justify-content:space-between;align-items:center;gap:10px}.h .so{color:var(--so)}
+.h .stp{display:flex;align-items:center;gap:12px;font-size:36px}
+.h .k{min-width:48px;height:46px;padding:0 14px;border-radius:8px;background:var(--hi);box-shadow:0 4px 0 var(--sd);font-weight:600}
+.h .k:active,.h .alt:active{transform:translateY(4px);box-shadow:none}
+.h .chips{display:flex;flex-wrap:wrap;gap:9px 7px}.h .chips button{min-height:42px;padding:0 11px;border-radius:7px;background:var(--sd);color:var(--so)}
+.h .chips [aria-pressed=true]{background:var(--lcd);color:var(--ink);font-weight:600}
+.h .nums{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.h .nums button{height:60px;border-radius:9px;background:var(--hi);box-shadow:0 4px 0 var(--sd);font-size:36px;font-weight:700}
+.h .nums [aria-checked=true]{background:var(--lcd);color:var(--ink);transform:translateY(4px);box-shadow:none}
+.h .go{width:100%;height:62px;border-radius:14px 14px 40px 14px;background:var(--key);color:#35100c;font-size:30px;font-weight:700;box-shadow:0 5px 0 var(--kd)}
+.h .go:active{transform:translateY(5px);box-shadow:none}
+.h .alt{width:100%;height:50px;border-radius:10px;background:var(--hi);box-shadow:0 4px 0 var(--sd);font-weight:600}
+.h .card{flex:1;min-height:400px;background:var(--lcd);color:var(--ink);border:8px solid var(--sd);border-radius:12px;position:relative;overflow:hidden}
+.h .un{position:absolute;inset:0;padding:0 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;visibility:hidden;transition:visibility 0s .16s}
+.h .on .un{visibility:visible;transition-delay:0s}
+.h .w{font-size:82px;font-weight:700;line-height:1.05;white-space:nowrap}
+.h .px{position:absolute;inset:0;display:grid;grid-template-columns:repeat(11,1fr);grid-template-rows:repeat(13,1fr)}
+.h .px i{background:var(--ink);box-shadow:inset 0 0 0 1px #313c22;transition:opacity 0s calc(var(--d)*.4)}
+.h .px i.o{background:#8d9b5e;box-shadow:inset 0 0 0 1px #7c8a50}
+.h .on .px i{opacity:0;transition-delay:var(--d)}
+.h .px p{position:absolute;inset:auto 0 0;height:15.4%;display:grid;place-items:center;background:var(--ink);color:var(--lcd);font-size:27px}
+.h .on .px p{opacity:0}
+.h .res{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}
+.h .res .gang{width:100%;margin:26px 0 14px}.h .res .gang svg{width:58px;height:58px}
+.h .play .res .w[data-fit]{animation:type .5s steps(8) both}.h .play .gang svg:last-child{animation:blink .9s .6s steps(2,jump-none) both}.h .play .big{animation:show .01s 1.5s both}
+.h .big{font-size:36px;font-weight:700;line-height:1.1}
+@keyframes type{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes blink{0%,40%,80%{opacity:0}20%,60%,100%{opacity:1}}
+.h .vote{display:grid;gap:4px;font-size:38px;font-weight:700}.h .vote button{display:flex;align-items:center;gap:14px;height:72px;padding:0 12px;text-align:left}
+.h .vote svg{width:42px;height:42px;fill:currentColor;shape-rendering:crispEdges}.h .vote [aria-checked=true]{background:var(--ink);color:var(--lcd)}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="p" viewBox="0 0 24 30"><path d="M12 0a6.6 6.6 0 0 1 4.3 11.6c1.2 5 4.9 8.3 6.2 13.6.6 2.5-.700 4.8-3.3 4.800H4.800c-2.6 0-3.9-2.3-3.3-4.800C2.8 19.9 6.5 16.6 7.7 11.600A6.6 6.6 0 0 1 12 0Z"/></symbol></svg>
+
+<div class="head">
+  <h1>Sechs Richtungen für Imposter</h1>
+  <p>Die Karte im Spiel-Screen lässt sich wirklich gedrückt halten, am besten am Handy testen. Oben kannst du umschalten, ob du Mitspieler oder Imposter bist. Wörter und Namen sind Beispiele.</p>
+</div>
+<div class="bar">
+  <nav aria-label="Richtungen"><a href="#spielkarton">Spielkarton</a><a href="#zettelchen">Zettelchen</a><a href="#bierdeckel">Bierdeckel</a><a href="#handheld">Handheld</a><a href="#geschwaerzt">Geschwärzt</a><a href="#milchglas">Milchglas</a></nav>
+  <div class="role" role="group" aria-label="Rolle"><button id="r0" aria-pressed="true">Mitspieler</button><button id="r1" aria-pressed="false">Imposter</button></div>
+</div>
+
+<section class="dir a" id="spielkarton">
+  <header><h2>Spielkarton</h2>
+    <p><span class="rec">Meine Empfehlung.</span> Sieht aus wie ein echtes Gesellschaftsspiel: Petrol als Tischfarbe, eine rote Karte und Spielfiguren. Auf der Kartenrückseite steht genau eine Figur auf dem Kopf. Die Karte dreht sich mit leichtem Schwung um, Knöpfe lassen sich richtig eindrücken.</p>
+    <div class="sw"><i style="background:#0f3d3e"></i><i style="background:#1a5150"></i><i style="background:#e2452e"></i><i style="background:#f7bb36"></i><i style="background:#f8f0dc"></i></div></header>
+  <div class="row">
+    <figure><figcaption>Einrichten</figcaption><div class="ph">
+      <div><h3>Imposter</h3><div class="crew" data-crew></div></div>
+      <div class="f"><div class="lb">Raumcode</div><div class="in">4827<button>Zufällig</button></div></div>
+      <div class="f"><div class="lb"><span>Kategorien</span><span>693 Wörter</span></div><div class="chips" data-chips></div></div>
+      <div class="f"><div class="lb">Ich bin Spieler</div><div class="pawns" data-pick="pawn"></div></div>
+      <div class="sp"></div><button class="go">Spiel starten</button><button class="alt">Einladungslink teilen</button></div></figure>
+    <figure><figcaption>Spiel: Karte gedrückt halten</figcaption><div class="ph">
+      <div class="top"><div><div class="rnd">Runde <span data-round>3</span></div><div class="lb">Raum 4827, 4 Spieler</div></div><div class="me"><span class="lb">Du bist</span><span class="pawn"><svg><use href="#p"/></svg><b>2</b></span></div></div>
+      <div class="card" data-card tabindex="0" role="button" aria-label="Gedrückt halten, um deine Rolle zu sehen"><div class="in3"><div class="fc bk" data-back></div><div class="fc ft"><small data-cat></small><small data-cat aria-hidden="true"></small><span class="w" data-word></span></div></div></div>
+      <div class="facts"><span><span data-start>Spieler 4</span> beginnt</span><span><span class="lb">Prüfcode</span> <span data-check>7XA</span></span></div>
+      <div class="two"><button class="alt">Zurück</button><button class="alt">Auflösen</button></div><button class="go" data-next>Nächste Runde</button></div></figure>
+    <figure><figcaption>Auflösung <button data-replay>Nochmal abspielen</button></figcaption><div class="ph">
+      <div class="top"><div class="rnd">Runde 3</div></div>
+      <div class="sol"><span class="lb">Das Wort war</span><span class="w" data-fit>Korkenzieher</span></div>
+      <div class="sp"></div><div class="line" data-line></div><div class="big">Spieler 4 war der Imposter</div><div class="sp"></div>
+      <div class="two"><button class="alt">Zurück</button><button class="alt">Karte zeigen</button></div><button class="go">Nächste Runde</button></div></figure>
+    <figure><figcaption>Abstimmung, kommt später mit dem Online-Raum</figcaption><div class="ph">
+      <div><div class="rnd">Wer ist es?</div><div class="lb">2 von 4 eingeloggt</div></div><div class="vote" data-vote="pawn"></div><div class="sp"></div><button class="go">Einloggen</button></div></figure>
+  </div>
+</section>
+
+<section class="dir d" id="zettelchen">
+  <header><h2>Zettelchen</h2>
+    <p>Der heimliche Zettel aus der Schulstunde: Tintenblau, kariertes Papier, Handschrift und ein roter Stift. Der Zettel ist zusammengefaltet und klappt beim Halten auf. Was du auswählst, wird rot eingekringelt, der Imposter auch. Sehr sympathisch, aber Handschrift liest sich bei viel Text etwas langsamer.</p>
+    <div class="sw"><i style="background:#25378f"></i><i style="background:#1a2870"></i><i style="background:#fdfdf6"></i><i style="background:#ccd8f3"></i><i style="background:#df2f3c"></i></div></header>
+  <div class="row">
+    <figure><figcaption>Einrichten</figcaption><div class="ph">
+      <h3>Imposter</h3>
+      <div class="sheet pp"><div class="ln">Raum <b>4827</b><button>Zufällig</button></div>
+        <div>Kategorien, 693 Wörter<div class="chips" data-chips></div></div>
+        <div>Ich bin Spieler<div class="nums" data-pick="ring"></div></div></div>
+      <div class="sp"></div><button class="go">Spiel starten</button><button class="alt">Einladungslink teilen</button></div></figure>
+    <figure><figcaption>Spiel: Zettel gedrückt halten</figcaption><div class="ph">
+      <div class="top"><div class="rnd">Runde <span data-round>3</span></div><div class="so" style="text-align:right">Raum 4827<br>Du bist Spieler 2</div></div>
+      <div class="card" data-card tabindex="0" role="button" aria-label="Gedrückt halten, um deine Rolle zu sehen"><div class="note"><div class="mid pp"><span data-cat></span><span class="w" data-word></span></div><div class="fl f1"><span class="pp"></span><span></span></div><div class="fl f2"><span class="pp"></span><span>Gedrückt halten</span></div></div></div>
+      <div class="top"><span><span data-start>Spieler 4</span> beginnt</span><span>Prüfcode <span data-check>7XA</span></span></div>
+      <div class="two"><button class="alt">Zurück</button><button class="alt">Auflösen</button></div><button class="go" data-next>Nächste Runde</button></div></figure>
+    <figure><figcaption>Auflösung <button data-replay>Nochmal abspielen</button></figcaption><div class="ph">
+      <div class="rnd">Runde 3</div><div class="sol pp"><span>Das Wort war</span><span class="w" data-fit>Korkenzieher</span></div>
+      <div class="sp"></div><div class="line" data-ringline></div><div class="big">Spieler 4 war der Imposter</div><div class="sp"></div>
+      <div class="two"><button class="alt">Zurück</button><button class="alt">Karte zeigen</button></div><button class="go">Nächste Runde</button></div></figure>
+    <figure><figcaption>Abstimmung, kommt später mit dem Online-Raum</figcaption><div class="ph">
+      <div><div class="rnd">Wer ist es?</div><div class="so">2 von 4 eingeloggt</div></div><div class="vote pp" data-vote="ring"></div><div class="sp"></div><button class="go">Einloggen</button></div></figure>
+  </div>
+</section>
+
+<section class="dir e" id="bierdeckel">
+  <header><h2>Bierdeckel</h2>
+    <p>Ein Abend in der Kneipe: dunkles Holz, ein runder Deckel in Blau und Weiß, kräftige Schrift. Das Wort steht unter dem Deckel, beim Halten hebst du ihn an. Die Runden werden als Striche mitgezählt. Passt super zur Spielrunde am Tisch, legt euch aber auf Kneipe fest.</p>
+    <div class="sw"><i style="background:#2d1b13"></i><i style="background:#432a1e"></i><i style="background:#fff2da"></i><i style="background:#2456a6"></i><i style="background:#eda63a"></i></div></header>
+  <div class="row">
+    <figure><figcaption>Einrichten</figcaption><div class="ph">
+      <div><h3>Imposter</h3><p class="so" style="margin-top:6px">Ein Wort. Einer weiß es nicht.</p></div>
+      <div class="f"><div class="so">Raumcode</div><div class="in">4827<button>Zufällig</button></div></div>
+      <div class="f"><div class="so"><span>Kategorien</span><span>693 Wörter</span></div><div class="chips" data-chips></div></div>
+      <div class="f"><div class="so">Ich bin Spieler</div><div class="nums" data-pick></div></div>
+      <div class="sp"></div><button class="go">Spiel starten</button><button class="alt">Einladungslink teilen</button></div></figure>
+    <figure><figcaption>Spiel: Deckel gedrückt halten</figcaption><div class="ph">
+      <div class="top"><div><div class="rnd">Runde <span data-round>3</span></div><span class="so">Raum 4827, du bist Spieler 2</span></div><span class="tally" data-tally aria-hidden="true"></span></div>
+      <div class="card" data-card tabindex="0" role="button" aria-label="Gedrückt halten, um deine Rolle zu sehen"><div class="un"><span class="so" data-cat></span><span class="w" data-word></span></div>
+        <div class="deck"><svg viewBox="0 0 335 335"><circle cx="167.5" cy="167.5" r="167" fill="#fff2da"/><circle cx="167.5" cy="167.5" r="152" fill="none" stroke="#2456a6" stroke-width="5"/><circle cx="167.5" cy="167.5" r="100" fill="#2456a6"/><path id="arc" d="M50 167.500a117.5 117.5 0 0 1 235 0" fill="none"/><path id="arc2" d="M32 167.500a135.5 135.5 0 0 0 271 0" fill="none"/><g fill="#2456a6" font-family="Alfa Slab One" font-size="27" text-anchor="middle"><text><textPath href="#arc" startOffset="50%">Gedrückt halten</textPath></text><text font-size="23"><textPath href="#arc2" startOffset="50%">Nicht spicken</textPath></text></g>
+          <path d="M202 145h16a17 17 0 0 1 17 17v28a17 17 0 0 1-17 17h-16" fill="none" stroke="#fff2da" stroke-width="11"/><path d="M125 130h80v88a10 10 0 0 1-10 10h-60a10 10 0 0 1-10-10z" fill="#eda63a"/><path d="M143 160v50M165 160v50M187 160v50" stroke="#c57f1c" stroke-width="7" stroke-linecap="round"/><path d="M117 138a15 15 0 0 1 10-26 20 20 0 0 1 34-9 21 21 0 0 1 36 6 16 16 0 0 1 13 29c-6 5-12 1-16-2-6 8-16 8-22 1-6 7-16 7-21 0-3 14-15 16-17 3-6 4-12 3-17-2z" fill="#fff2da"/></svg></div></div>
+      <div class="top"><span><span data-start>Spieler 4</span> beginnt</span><span>Prüfcode <span data-check>7XA</span></span></div>
+      <div class="two"><button class="alt">Zurück</button><button class="alt">Auflösen</button></div><button class="go" data-next>Nächste Runde</button></div></figure>
+    <figure><figcaption>Auflösung <button data-replay>Nochmal abspielen</button></figcaption><div class="ph">
+      <div class="rnd">Runde 3</div><div class="sp"></div><div class="sol"><span>Das Wort war</span><span class="w" data-fit>Korkenzieher</span></div>
+      <div class="big">Spieler 4<br>war der Imposter</div><div class="sp"></div>
+      <div class="two"><button class="alt">Zurück</button><button class="alt">Karte zeigen</button></div><button class="go">Nächste Runde</button></div></figure>
+    <figure><figcaption>Abstimmung, kommt später mit dem Online-Raum</figcaption><div class="ph">
+      <div><div class="rnd">Wer ist es?</div><div class="so">2 von 4 eingeloggt</div></div><div class="vote" data-vote="tally"></div><div class="sp"></div><button class="go">Einloggen</button></div></figure>
+  </div>
+</section>
+
+<section class="dir h" id="handheld">
+  <header><h2>Handheld</h2>
+    <p>Eine kleine Spielkonsole aus den 2000ern: jeansblaues Gehäuse, grünliches Display, Pixelschrift und Gummitasten. Beim Halten lösen sich die Pixel auf und das Wort kommt zum Vorschein. Macht Spaß und passt zu euren Themen, die Pixelschrift muss man aber mögen.</p>
+    <div class="sw"><i style="background:#46557d"></i><i style="background:#303c5e"></i><i style="background:#c9d594"></i><i style="background:#232c17"></i><i style="background:#ff8577"></i></div></header>
+  <div class="row">
+    <figure><figcaption>Einrichten</figcaption><div class="ph">
+      <div class="lcd"><h3>Imposter</h3><div class="gang" data-gang></div></div>
+      <div class="top"><span>Raum</span><span class="stp">4827<button class="k" style="font-size:22px">Zufällig</button></span></div>
+      <div class="top so"><span>Kategorien</span><span>693 Wörter</span></div><div class="chips" data-chips></div>
+      <div class="so">Ich bin Spieler</div><div class="nums" data-pick></div>
+      <div class="sp"></div><button class="go">Spiel starten</button><button class="alt">Einladungslink teilen</button></div></figure>
+    <figure><figcaption>Spiel: Display gedrückt halten</figcaption><div class="ph">
+      <div class="top"><h3 style="font-size:48px">Runde <span data-round>3</span></h3><span class="so" style="text-align:right">Raum 4827<br>Du bist Spieler 2</span></div>
+      <div class="card" data-card tabindex="0" role="button" aria-label="Gedrückt halten, um deine Rolle zu sehen"><div class="un"><span data-cat></span><span class="w" data-word></span></div><div class="px" data-px></div></div>
+      <div class="top"><span><span data-start>Spieler 4</span> beginnt</span><span>Prüfcode <span data-check>7XA</span></span></div>
+      <div class="two"><button class="alt">Zurück</button><button class="alt">Auflösen</button></div><button class="go" data-next>Nächste Runde</button></div></figure>
+    <figure><figcaption>Auflösung <button data-replay>Nochmal abspielen</button></figcaption><div class="ph">
+      <h3 style="font-size:48px">Runde 3</h3><div class="lcd res"><span>Das Wort war</span><span class="w" data-fit>Korkenzieher</span><div class="gang" data-gang></div><div class="big">Spieler 4 war der Imposter</div></div>
+      <div class="two"><button class="alt">Zurück</button><button class="alt">Karte zeigen</button></div><button class="go">Nächste Runde</button></div></figure>
+    <figure><figcaption>Abstimmung, kommt später mit dem Online-Raum</figcaption><div class="ph">
+      <div class="top"><h3 style="font-size:48px">Wer ist es?</h3></div><div class="lcd"><span>2 von 4 eingeloggt</span><div class="vote" data-vote="face" style="margin-top:12px"></div></div><div class="sp"></div><button class="go">Einloggen</button></div></figure>
+  </div>
+</section>
+
+<section class="dir b" id="geschwaerzt">
+  <header><h2>Geschwärzt</h2>
+    <p>Wie ein Dokument mit geschwärzten Stellen, nur in Aubergine und Rosa. Riesige schmale Schrift, keine Rundungen, keine Kästchen. Beim Halten ziehen sich die Balken nacheinander weg, beim Loslassen schlagen sie zu. Die mutigste Richtung, dafür auch die lauteste.</p>
+    <div class="sw"><i style="background:#3b1024"></i><i style="background:#6d2c45"></i><i style="background:#ffc3cf"></i><i style="background:#ff5b38"></i></div></header>
+  <div class="row">
+    <figure><figcaption>Einrichten</figcaption><div class="ph">
+      <h3>Imposter</h3><p>Alle kennen das Wort. Einer <span class="red" role="img" aria-label="geschwärzt"></span></p>
+      <div class="ln"><span>Raum</span><strong>4827</strong><button>Zufällig</button></div>
+      <div class="ln"><span>Spieler</span><button class="st" aria-label="Weniger">&minus;</button><strong>4</strong><button class="st" aria-label="Mehr">+</button></div>
+      <div class="ln"><span>Kategorien</span><span>693 Wörter</span></div><div class="chips" data-chips></div>
+      <div class="ln"><span>Ich bin Spieler</span></div><div class="nums" data-pick></div>
+      <div class="sp"></div><button class="go">Spiel starten</button><button class="alt">Einladungslink teilen</button></div></figure>
+    <figure><figcaption>Spiel: Karte gedrückt halten</figcaption><div class="ph">
+      <div class="top"><div class="rnd">Runde <span data-round>3</span></div><p>Raum 4827<br>Du bist Spieler 2</p></div>
+      <div class="card" data-card tabindex="0" role="button" aria-label="Gedrückt halten, um deine Rolle zu sehen"><div class="un"><span data-cat></span><span class="w" data-word></span></div><div class="bars" data-bars></div></div>
+      <div class="top"><span><span data-start>Spieler 4</span> beginnt</span><span>Prüfcode <span data-check>7XA</span></span></div>
+      <div class="two"><button class="alt">Zurück</button><button class="alt">Auflösen</button></div><button class="go" data-next>Nächste Runde</button></div></figure>
+    <figure><figcaption>Auflösung <button data-replay>Nochmal abspielen</button></figcaption><div class="ph">
+      <div class="up"><span>Das Wort war</span><span class="w" data-fit>Korkenzieher</span></div>
+      <div class="half"><span>Der Imposter war</span><span class="w" data-fit>Spieler 4</span></div>
+      <div class="two"><button class="alt">Zurück</button><button class="alt">Karte zeigen</button></div><button class="go">Nächste Runde</button></div></figure>
+    <figure><figcaption>Abstimmung, kommt später mit dem Online-Raum</figcaption><div class="ph">
+      <div><div class="t">Wer ist es?</div><p style="margin-top:8px">2 von 4 eingeloggt</p></div><div class="vote" data-vote></div><div class="sp"></div><button class="go">Einloggen</button></div></figure>
+  </div>
+</section>
+
+<section class="dir c" id="milchglas">
+  <header><h2>Milchglas</h2>
+    <p>Am nächsten an Apple: Systemschrift, gruppierte Listen, Schalter wie in iOS, dazu Moosgrün und Pfirsich. Das Wort liegt hinter Milchglas, das genau unter deinem Finger klar wird. Die ruhigste Richtung, wirkt aber eher wie eine gute iPhone-App als wie ein Spiel.</p>
+    <div class="sw"><i style="background:#1f2724"></i><i style="background:#2d3733"></i><i style="background:#8fa99b"></i><i style="background:#ffc0a0"></i><i style="background:#ecd6a0"></i></div></header>
+  <div class="row">
+    <figure><figcaption>Einrichten</figcaption><div class="ph">
+      <div><h3>Imposter</h3><p class="mut">Ein Wort. Einer weiß es nicht.</p></div>
+      <div class="grp"><div>Raumcode<span class="end"><b>4827</b><button class="txt">Zufällig</button></span></div><div>Spieler<span class="end"><b>4</b><span class="stp"><button aria-label="Weniger">&minus;</button><button aria-label="Mehr">+</button></span></span></div><button>Kategorien<span class="end">13 von 22</span></button></div>
+      <div class="grp"><div>Imposter sieht Kategorie<button class="sw1" role="switch" aria-checked="true" aria-label="Imposter sieht Kategorie"></button></div><div>Hilfswort<button class="sw1" role="switch" aria-checked="false" aria-label="Hilfswort"></button></div></div>
+      <div><p class="mut" style="margin:0 0 8px 16px">Ich bin Spieler</p><div class="seg" data-pick style="--n:1"></div></div>
+      <div class="sp"></div><button class="go">Spiel starten</button><button class="alt">Einladungslink teilen</button></div></figure>
+    <figure><figcaption>Spiel: Karte gedrückt halten</figcaption><div class="ph">
+      <div class="top"><button class="pill">Einstellungen</button><span class="pill">Du bist Spieler 2</span></div>
+      <div class="top"><h3>Runde <span data-round>3</span></h3><p class="mut" style="text-align:right"><span data-start>Spieler 4</span> beginnt<br>Prüfcode <span data-check>7XA</span></p></div>
+      <div class="card" data-card tabindex="0" role="button" aria-label="Gedrückt halten, um deine Rolle zu sehen"><div class="un"><span class="mut" data-cat></span><span class="w" data-word></span></div><div class="frost"><i></i><i></i><i></i><p>Gedrückt halten</p></div></div>
+      <div class="two"><button class="alt">Zurück</button><button class="alt">Auflösen</button></div><button class="go" data-next>Nächste Runde</button></div></figure>
+    <figure><figcaption>Auflösung <button data-replay>Nochmal abspielen</button></figcaption><div class="ph">
+      <h3>Runde 3</h3><div class="sol"><span class="mut">Das Wort war</span><span class="w" data-fit>Korkenzieher</span></div><div class="sol"><span class="mut">Der Imposter war</span><span class="w" data-fit>Spieler 4</span></div>
+      <div class="two"><button class="alt">Zurück</button><button class="alt">Karte zeigen</button></div><button class="go">Nächste Runde</button></div></figure>
+    <figure><figcaption>Abstimmung, kommt später mit dem Online-Raum</figcaption><div class="ph">
+      <div><h3>Wer ist es?</h3><p class="mut">2 von 4 eingeloggt</p></div><div class="grp vote" data-vote></div><div class="sp"></div><button class="go">Einloggen</button></div></figure>
+  </div>
+</section>
+
+<script>
+{
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  // Federkurve nach Apple-Werten (Daempfung, Ansprechzeit) als linear()-Easing
+  const spring = (z, resp, dur) => {
+    const w = 2 * Math.PI / resp, wd = w * Math.sqrt(1 - z * z), pts = [];
+    for (let i = 0; i <= 40; i++) {
+      const t = dur * i / 40;
+      pts.push((1 - Math.exp(-z * w * t) * (Math.cos(wd * t) + z * w / wd * Math.sin(wd * t))).toFixed(4));
+    }
+    pts[40] = 1;
+    return `linear(${pts})`;
+  };
+  if (CSS.supports("transition-timing-function", "linear(0, 1)")) {
+    document.documentElement.style.setProperty("--ease", spring(.72, .4, .55));
+    document.documentElement.style.setProperty("--soft", spring(.98, .34, .5));
+  }
+
+  const pawn = (n) => `<span class="pawn"><svg><use href="#p"/></svg><b>${n}</b></span>`;
+  const ring = '<svg class="ring" viewBox="0 0 100 60" preserveAspectRatio="none"><path pathLength="100" vector-effect="non-scaling-stroke" d="M62 5C30-1 4 10 5 32c1 20 30 26 56 23 24-3 36-14 34-29C93 9 66 2 38 7"/></svg>';
+  // Pixelgesichter, das letzte traegt eine Maske
+  const face = (m) => {
+    const rows = m ? ["01111110", "11111111", "10011001", "10111101", "11111111", "11111111", "11000011", "01111110"] : ["01111110", "11111111", "11011011", "11011011", "11111111", "10111101", "11000011", "01111110"];
+    return `<svg viewBox="0 0 8 8">${rows.map((r, y) => [...r].map((c, x) => +c ? `<rect x="${x}" y="${y}" width="1.02" height="1.02"/>` : "").join("")).join("")}</svg>`;
+  };
+  $$("[data-gang]").forEach((e) => { e.innerHTML = face() + face() + face() + face(1); });
+  $$("[data-ringline]").forEach((e) => { e.innerHTML = [1, 2, 3, 4].map((n) => `<span class="${n === 4 ? "x" : ""}">${n}${n === 4 ? ring : ""}</span>`).join(""); });
+  const mark = ["...........", "...........", "...#####...", "..##...##..", "..##...##..", ".......##..", ".....###...", "....##.....", "....##.....", "...........", "....##....."];
+  $$("[data-px]").forEach((e) => { e.innerHTML = Array.from({ length: 143 }, (_, i) => `<i class="${mark[i / 11 | 0]?.[i % 11] === "#" ? "o" : ""}" style="--d:${i * 67 % 143 * 2}ms"></i>`).join("") + "<p>Gedrückt halten</p>"; });
+  const cats = ["Essen & Trinken", "Orte", "Tiere", "Berufe", "Gegenstände", "Natur & Wetter", "Party", "Memes"];
+  $$("[data-chips]").forEach((e) => { e.innerHTML = cats.map((c, i) => `<button aria-pressed="${i < 6}">${c.replace("&", "&amp;")}</button>`).join(""); });
+  $$("[data-crew]").forEach((e) => { e.innerHTML = '<svg><use href="#p"/></svg>'.repeat(6); });
+  $$("[data-back]").forEach((e) => { e.innerHTML = Array.from({ length: 42 }, (_, i) => `<svg class="${i === 22 ? "odd" : ""}"><use href="#p"/></svg>`).join("") + "<p>Gedrückt halten</p>"; });
+  $$("[data-bars]").forEach((e) => { e.innerHTML = [0, 1, 2, 3, 4, 5].map((i) => `<i style="--i:${i}">${i === 5 ? "Gedrückt halten" : ""}</i>`).join(""); });
+  $$("[data-line]").forEach((e) => { e.innerHTML = [1, 2, 3, 4].map((n) => pawn(n).replace('"pawn"', n === 4 ? '"pawn x"' : '"pawn"')).join(""); });
+  $$("[data-pick]").forEach((e) => { e.innerHTML = [1, 2, 3, 4].map((n) => `<button role="radio" aria-label="Spieler ${n}" aria-checked="${n === 2}">${{ pawn: pawn(n), ring: n + ring }[e.dataset.pick] ?? n}</button>`).join(""); });
+  $$("[data-vote]").forEach((e) => { e.innerHTML = ["Lena", "Mia", "Jonas"].map((n, i) => `<button role="radio" aria-checked="${i === 1}">${{ pawn: '<svg><use href="#p"/></svg>', face: face() }[e.dataset.vote] ?? ""}${n}${{ ring, tally: '<span class="tally"><i></i></span>' }[e.dataset.vote] ?? ""}${e.closest(".c") ? "<i></i>" : ""}</button>`).join(""); });
+
+  document.addEventListener("click", (ev) => {
+    const b = ev.target.closest("button");
+    if (!b) return;
+    if (b.closest("[data-chips]")) b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true");
+    if (b.getAttribute("role") === "switch") b.setAttribute("aria-checked", b.getAttribute("aria-checked") !== "true");
+    if (b.getAttribute("role") === "radio") {
+      const all = [...b.parentNode.children];
+      all.forEach((x) => x.setAttribute("aria-checked", x === b));
+      b.parentNode.style.setProperty("--n", all.indexOf(b));
+    }
+    if (b.dataset.replay !== undefined) {
+      const ph = b.closest("figure").querySelector(".ph");
+      ph.classList.remove("play"); void ph.offsetWidth; ph.classList.add("play");
+    }
+  });
+
+  // Wort so gross wie moeglich, ohne die Karte zu sprengen
+  const fit = (e) => {
+    e.style.fontSize = "";
+    const box = e.parentNode, cs = getComputedStyle(box);
+    const room = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const range = document.createRange(); range.selectNodeContents(e);
+    const size = parseFloat(getComputedStyle(e).fontSize), w = e.scrollWidth > e.clientWidth ? e.scrollWidth : e.offsetWidth;
+    if (w > room) e.style.fontSize = size * room / w * .98 + "px";
+  };
+  const rounds = [["Korkenzieher", "Gegenstände", "Spieler 4", "7XA"], ["Leuchtturm", "Orte", "Spieler 1", "K2M"], ["Faultier", "Tiere", "Du", "9RD"], ["Weihnachtsmarkt", "Orte", "Spieler 3", "4HT"]];
+  let n = 0, imp = false;
+  const draw = () => {
+    const [w, c, s, k] = rounds[n % 4];
+    $$("[data-word]").forEach((e) => { e.textContent = imp ? "Imposter" : w; });
+    $$("[data-cat]").forEach((e) => { e.textContent = c; });
+    $$("[data-start]").forEach((e) => { e.textContent = s; });
+    $$(".dir [data-start]").forEach((e) => { e.nextSibling.textContent = s === "Du" ? " beginnst" : " beginnt"; });
+    $$("[data-check]").forEach((e) => { e.textContent = k; });
+    $$("[data-round]").forEach((e) => { e.textContent = 3 + n; });
+    $$("[data-tally]").forEach((e) => { e.innerHTML = "<i></i>".repeat((3 + n - 1) % 5 + 1); });
+    $$("[data-word],[data-fit]").forEach(fit);
+  };
+  const role = (v) => { imp = v; r0.setAttribute("aria-pressed", !v); r1.setAttribute("aria-pressed", v); draw(); };
+  const r0 = document.getElementById("r0"), r1 = document.getElementById("r1");
+  r0.onclick = () => role(false); r1.onclick = () => role(true);
+  $$("[data-next]").forEach((b) => b.addEventListener("click", () => {
+    n++; draw();
+    const c = b.closest(".ph").querySelector(".a .in3");
+    if (c) { c.classList.remove("deal"); void c.offsetWidth; c.classList.add("deal"); }
+  }));
+
+  $$("[data-card]").forEach((c) => {
+    const set = (v) => c.classList.toggle("on", v);
+    c.addEventListener("pointerdown", (e) => {
+      if (e.button > 0) return;
+      const r = c.getBoundingClientRect();
+      c.style.setProperty("--x", e.clientX - r.left + "px"); c.style.setProperty("--y", e.clientY - r.top + "px");
+      try { c.setPointerCapture(e.pointerId); } catch {}
+      set(true);
+    });
+    for (const t of ["pointerup", "pointercancel", "lostpointercapture", "keyup", "blur"]) c.addEventListener(t, () => set(false));
+    c.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); set(true); } });
+    c.addEventListener("contextmenu", (e) => e.preventDefault());
+  });
+  draw();
+  document.fonts.ready.then(draw);
+  addEventListener("resize", draw);
+}
+</script>
+</body>
+</html>

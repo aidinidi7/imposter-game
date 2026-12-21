@@ -1,7 +1,7 @@
-"""Erzeugt App-Icons und iPhone-Startbilder im Stil des Logos.
+"""Erzeugt App-Icons und iPhone-Startbilder im Handheld-Design (Farbkombi Mitternacht).
 
-Aufruf:  python tools/make_icons.py <Pfad zu SpaceGrotesk[wght].ttf>
-Die TTF gibt es unter github.com/google/fonts (ofl/spacegrotesk). Sie wird nur
+Aufruf:  python tools/make_icons.py <Pfad zu Gabarito[wght].ttf>
+Die TTF gibt es unter github.com/google/fonts (ofl/gabarito). Sie wird nur
 zum Zeichnen gebraucht und liegt nicht im Repo.
 Gibt am Ende die <link>-Tags fuer die Startbilder aus (fuer index.html).
 """
@@ -13,10 +13,24 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FONT_PATH = sys.argv[1]
 
-BG = (14, 15, 18)
-TEXT = (236, 238, 242)
-MUTED = (139, 145, 156)
-ACCENT = (214, 239, 90)
+# Farben wie in style.css. Bei einer anderen Farbkombi hier mit anpassen.
+BG = "#232b4d"
+FRAME = "#161c36"
+MUTED = "#c0c9ea"
+LCD = "#8fd8e8"
+LCD_INK = "#0c2530"
+
+# Gesicht mit Maske, wie MASKED_FACE in src/pixels.js.
+FACE = [
+    ".######.",
+    "########",
+    "#..##..#",
+    "#.####.#",
+    "########",
+    "########",
+    "##....##",
+    ".######.",
+]
 
 # iPhone-Bildschirme: (Breite, Hoehe) in CSS-Pixeln und Pixeldichte.
 DEVICES = [
@@ -35,43 +49,50 @@ DEVICES = [
 ]
 
 
-def font(size):
+def font(size, weight):
     f = ImageFont.truetype(FONT_PATH, size)
-    f.set_variation_by_axes([700])
+    f.set_variation_by_axes([weight])
     return f
 
 
-def draw_parts(draw, parts, center_x, baseline_y, size):
-    """Zeichnet Textteile mit eigenen Farben nebeneinander, horizontal zentriert."""
-    f = font(size)
-    widths = [draw.textlength(text, font=f) for text, _ in parts]
-    x = center_x - sum(widths) / 2
-    for (text, color), width in zip(parts, widths):
-        draw.text((x, baseline_y), text, font=f, fill=color, anchor="ls")
-        x += width
+def draw_face(draw, center_x, center_y, pixel):
+    """Zeichnet das Gesicht mittig. pixel = Kantenlaenge eines Pixels, immer ganzzahlig."""
+    left = round(center_x - 4 * pixel)
+    top = round(center_y - 4 * pixel)
+    for y, row in enumerate(FACE):
+        for x, cell in enumerate(row):
+            if cell == "#":
+                x0, y0 = left + x * pixel, top + y * pixel
+                draw.rectangle((x0, y0, x0 + pixel - 1, y0 + pixel - 1), fill=LCD_INK)
 
 
 def make_icon(size, padding=0.0):
-    """Quadratisches Icon mit "I." in der Mitte. padding = Sicherheitsrand fuer maskable."""
-    img = Image.new("RGB", (size, size), BG)
-    draw = ImageDraw.Draw(img)
-    inner = size * (1 - 2 * padding)
-    text_size = int(inner * 0.62)
-    # Grossbuchstaben-Hoehe ~0.7 der Schriftgroesse: Grundlinie so setzen, dass "I" optisch mittig sitzt.
-    baseline = size / 2 + text_size * 0.35
-    draw_parts(draw, [("I", TEXT), (".", ACCENT)], size / 2, baseline, text_size)
+    """Das Display fuellt das ganze Icon. padding = Sicherheitsrand fuer maskable."""
+    img = Image.new("RGB", (size, size), LCD)
+    pixel = int(size * (1 - 2 * padding) * 0.68 / 8)
+    draw_face(ImageDraw.Draw(img), size / 2, size / 2, pixel)
     return img
 
 
 def make_splash(width, height):
+    """Gehaeuse mit Display in der Mitte, darin Gesicht und Name."""
     img = Image.new("RGB", (width, height), BG)
     draw = ImageDraw.Draw(img)
-    title_size = int(width * 0.14)
-    draw_parts(draw, [("Imposter", TEXT), (".", ACCENT)], width / 2, height / 2, title_size)
-    tag = font(int(width * 0.04))
-    tag.set_variation_by_axes([400])
-    draw.text((width / 2, height / 2 + title_size * 0.55), "Ein Wort. Einer weiß es nicht.",
-              font=tag, fill=MUTED, anchor="mt")
+    unit = width / 375  # ein CSS-Pixel auf einem 375 px breiten Handy
+    cx, cy = width / 2, height / 2
+
+    half_w, half_h = 130 * unit, 118 * unit
+    border = 8 * unit
+    box = (cx - half_w, cy - half_h, cx + half_w, cy + half_h)
+    draw.rounded_rectangle(box, radius=14 * unit, fill=FRAME)
+    inner = (box[0] + border, box[1] + border, box[2] - border, box[3] - border)
+    draw.rounded_rectangle(inner, radius=6 * unit, fill=LCD)
+
+    draw_face(draw, cx, cy - 32 * unit, round(13 * unit))
+    draw.text((cx, cy + 82 * unit), "Imposter", font=font(round(48 * unit), 900),
+              fill=LCD_INK, anchor="ms")
+    draw.text((cx, cy + 152 * unit), "Ein Wort. Einer weiß es nicht.",
+              font=font(round(17 * unit), 400), fill=MUTED, anchor="ms")
     return img
 
 
