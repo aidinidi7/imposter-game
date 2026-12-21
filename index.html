@@ -36,6 +36,94 @@
 <body>
   <main class="app">
 
+    <section id="screen-home" class="screen" hidden>
+      <header class="brand">
+        <h1>Imposter</h1>
+        <p>Ein Wort. Einer weiß es nicht.</p>
+        <div id="home-crew" class="crew" aria-hidden="true"></div>
+      </header>
+
+      <p id="home-notice" class="notice" role="status" hidden></p>
+
+      <div class="menu">
+        <button id="btn-host" type="button" class="primary">Raum hosten</button>
+        <button id="btn-join" type="button" class="ghost">Raum beitreten</button>
+        <button id="btn-offline" type="button" class="ghost">Ohne Internet spielen</button>
+      </div>
+      <button id="btn-home-guide" type="button" class="link">So funktioniert's</button>
+    </section>
+
+    <!-- Name eingeben, zum Hosten und zum Beitreten -->
+    <section id="screen-join" class="screen" hidden>
+      <header class="topbar">
+        <button id="btn-join-back" type="button" class="ghost small">Zurück</button>
+      </header>
+      <form id="join-form" class="stack" novalidate>
+        <h1 id="join-title" class="screen-title"></h1>
+        <div id="join-code-field" class="field">
+          <label class="label" for="join-code">Raumcode</label>
+          <input id="join-code" class="input code" type="text" inputmode="numeric" autocomplete="off"
+                 maxlength="4" placeholder="z. B. 4827">
+        </div>
+        <div class="field">
+          <label class="label" for="join-name">Dein Name</label>
+          <input id="join-name" class="input input-name" type="text" autocomplete="given-name"
+                 autocapitalize="words" spellcheck="false" maxlength="16" enterkeyhint="go">
+        </div>
+        <p id="join-error" class="error" role="alert" hidden></p>
+        <button id="join-submit" type="submit" class="primary"></button>
+      </form>
+    </section>
+
+    <section id="screen-lobby" class="screen" hidden>
+      <header class="topbar">
+        <button id="btn-leave" type="button" class="ghost small"></button>
+        <span id="lobby-round" class="meta"></span>
+      </header>
+
+      <div class="summary">
+        <div class="summary-main">
+          <span class="label">Raum</span>
+          <span id="lobby-code" class="summary-code code"></span>
+        </div>
+        <button id="btn-share-room" type="button" class="ghost small">Link teilen</button>
+      </div>
+      <p id="lobby-share-info" class="info" hidden></p>
+
+      <div class="field">
+        <div class="field-head">
+          <span class="label">Spieler</span>
+          <span id="lobby-count" class="label"></span>
+        </div>
+        <ul id="lobby-players" class="players"></ul>
+      </div>
+
+      <div id="lobby-settings" class="stack" hidden>
+        <div class="field">
+          <div class="field-head">
+            <span class="label">Kategorien</span>
+            <span id="lobby-word-count" class="label"></span>
+          </div>
+          <div id="lobby-categories" class="chips"></div>
+          <span class="label label-sub">Themen</span>
+          <div id="lobby-themes" class="chips"></div>
+        </div>
+        <label class="toggle">
+          <input id="lobby-hint" type="checkbox">
+          <span>Imposter sieht die Kategorie</span>
+        </label>
+        <label class="toggle">
+          <input id="lobby-helpword" type="checkbox">
+          <span>Imposter bekommt ein Hilfswort</span>
+        </label>
+      </div>
+
+      <div class="setup-actions lobby-actions">
+        <p id="lobby-status" class="lobby-status" role="status"></p>
+        <button id="btn-start-room" type="button" class="primary" hidden>Starten</button>
+      </div>
+    </section>
+
     <section id="screen-setup" class="screen" hidden>
       <header class="brand">
         <h1>Imposter</h1>
@@ -109,7 +197,10 @@
           <p id="setup-info" class="info" hidden></p>
         </div>
 
-        <button id="btn-guide" type="button" class="link">So funktioniert's</button>
+        <div class="link-row">
+          <button id="btn-home" type="button" class="link">Startseite</button>
+          <button id="btn-guide" type="button" class="link">So funktioniert's</button>
+        </div>
       </form>
     </section>
 

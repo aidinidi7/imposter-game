@@ -23,6 +23,14 @@ const FILES = [
   "src/ui.js",
   "src/wakelock.js",
   "src/helpwords.js",
+  "src/screens.js",
+  "src/share.js",
+  "src/category-picker.js",
+  "src/online.js",
+  "src/online-ui.js",
+  "src/room.js",
+  "src/sync.js",
+  "src/firebase-config.js",
 ];
 
 self.addEventListener("install", (event) => {

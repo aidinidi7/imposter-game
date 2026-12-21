@@ -3,6 +3,7 @@ import {
   createRoster, nextGame, normalizeName, playerList, ballotId, resultFor, roundSettings,
   tallyVotes, uidByNumber, validateName,
 } from "../src/room.js";
+import { buildInviteUrl, buildRoomUrl, parseInvite, parseRoomLink } from "../src/invite.js";
 import { CATEGORIES } from "../src/words.js";
 import { equal, ok, report, test } from "./harness.js";
 
@@ -96,5 +97,22 @@ test("Auflösen ohne Abstimmung hat kein Ergebnis", () => {
 test("erwischt und entkommen", () => equal([resultFor("a", "a"), resultFor("b", "a")], ["caught", "escaped"]));
 test("Imposter verlässt den Raum, Name bleibt im Roster", () => equal(R3[uidByNumber(R3, 1)].name, "A"));
 test("unbekannte Nummer", () => equal(uidByNumber(R3, 9), null));
+
+const PAGE = { origin: "https://example.org", pathname: "/imposter-game/" };
+const OFFLINE_ROOM = {
+  roomCode: "4827", playerCount: 4, categories: ["essen"], showHintToImposter: true, showHelpWordToImposter: false,
+};
+test("Raumlink bauen und lesen", () => {
+  const url = buildRoomUrl("4827", PAGE);
+  equal(url, "https://example.org/imposter-game/#o=4827");
+  equal(parseRoomLink(new URL(url).hash), "4827");
+});
+test("kaputte Raumlinks", () => equal(["#o=12", "#o=abcd", "#o=48271", "#", ""].map(parseRoomLink), [null, null, null, null, null]));
+test("Online-Link und Offline-Einladung werden nicht verwechselt", () => {
+  equal(parseInvite("#o=4827"), null);
+  const { hash } = new URL(buildInviteUrl(OFFLINE_ROOM, PAGE));
+  equal(parseRoomLink(hash), null);
+  equal(parseInvite(hash), OFFLINE_ROOM);
+});
 
 report();

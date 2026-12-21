@@ -1,6 +1,9 @@
 // Alles, was das DOM anfasst. Kennt keine Spielregeln, meldet nur Eingaben per Callback.
+import { countWords, createCategoryPicker } from "./category-picker.js";
 import { MAX_PLAYERS, MIN_PLAYERS } from "./game.js";
 import { createCover, createCrew } from "./pixels.js";
+import { showScreen } from "./screens.js";
+import { shareLink } from "./share.js";
 
 const $ = (id) => document.getElementById(id);
 const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -41,6 +44,7 @@ function onClickWithCooldown(button, handler, ms = 1000) {
 
 export function createUi({
   categories, defaults, onStart, onInvite, onRandomCode, onNext, onPrev, onSetRound, onSettings,
+  onHome,
 }) {
   // Ohne Touch-Listener zeigt iOS den gedrueckten Zustand (:active) der Tasten nicht an.
   document.addEventListener("touchstart", () => {}, { passive: true });
@@ -53,8 +57,6 @@ export function createUi({
   });
 
   const el = {
-    setup: $("screen-setup"),
-    game: $("screen-game"),
     form: $("setup-form"),
     brandCrew: $("brand-crew"),
     summary: $("room-summary"),
@@ -64,9 +66,6 @@ export function createUi({
     roomCode: $("room-code"),
     playerCount: $("player-count"),
     picker: $("player-picker"),
-    categoryPicker: $("category-picker"),
-    themePicker: $("theme-picker"),
-    wordCount: $("word-count"),
     hint: $("imposter-hint"),
     helpWord: $("imposter-helpword"),
     error: $("setup-error"),
@@ -89,18 +88,17 @@ export function createUi({
   };
 
   // Zwischenstand des Setup-Formulars, bevor "Spiel starten" gedrueckt wird.
-  const draft = { playerCount: 4, playerNumber: null, categories: new Set(defaults.categories) };
+  const draft = { playerCount: 4, playerNumber: null };
   let lastRound = null;
 
   // ---------- Setup ----------
 
-  function selectedCategories() {
-    return categories.filter((c) => draft.categories.has(c.id));
-  }
-
-  function wordTotal() {
-    return selectedCategories().reduce((sum, c) => sum + c.count, 0);
-  }
+  const picker = createCategoryPicker({
+    categories,
+    categoryRoot: $("category-picker"),
+    themeRoot: $("theme-picker"),
+    countEl: $("word-count"),
+  });
 
   function renderPlayerPicker() {
     el.playerCount.textContent = draft.playerCount;
@@ -121,31 +119,12 @@ export function createUi({
     el.brandCrew.replaceChildren(...createCrew(draft.playerCount, draft.playerCount));
   }
 
-  function renderCategories() {
-    const chipFor = (category) => {
-      const chip = document.createElement("button");
-      chip.type = "button";
-      chip.className = "chip";
-      chip.textContent = category.name;
-      chip.setAttribute("aria-pressed", String(draft.categories.has(category.id)));
-      chip.addEventListener("click", () => {
-        if (draft.categories.has(category.id)) draft.categories.delete(category.id);
-        else draft.categories.add(category.id);
-        renderCategories();
-      });
-      return chip;
-    };
-    el.categoryPicker.replaceChildren(...categories.filter((c) => !c.special).map(chipFor));
-    el.themePicker.replaceChildren(...categories.filter((c) => c.special).map(chipFor));
-    el.wordCount.textContent = `${wordTotal()} Wörter`;
-  }
-
   function renderSummary() {
-    const count = selectedCategories().length;
+    const chosen = picker.get();
     const parts = [
       `${draft.playerCount} Spieler`,
-      `${count} ${count === 1 ? "Kategorie" : "Kategorien"}`,
-      `${wordTotal()} Wörter`,
+      `${chosen.length} ${chosen.length === 1 ? "Kategorie" : "Kategorien"}`,
+      `${countWords(categories, chosen)} Wörter`,
     ];
     if (el.hint.checked) parts.push("Kategorie sichtbar");
     if (el.helpWord.checked) parts.push("mit Hilfswort");
@@ -164,8 +143,7 @@ export function createUi({
       roomCode: el.roomCode.value,
       playerCount: draft.playerCount,
       playerNumber: draft.playerNumber,
-      // Reihenfolge wie in der Kategorienliste, nicht wie angetippt.
-      categories: selectedCategories().map((c) => c.id),
+      categories: picker.get(),
       showHintToImposter: el.hint.checked,
       showHelpWordToImposter: el.helpWord.checked,
     };
@@ -279,6 +257,7 @@ export function createUi({
   onClickWithCooldown($("btn-next"), onNext);
   onClickWithCooldown($("btn-prev"), onPrev);
   $("btn-settings").addEventListener("click", onSettings);
+  $("btn-home").addEventListener("click", onHome);
 
   // ---------- Anleitung und Rueckfragen ----------
 
@@ -288,12 +267,6 @@ export function createUi({
   $("btn-guide").addEventListener("click", () => openDialog(guideDialog));
 
   // ---------- Allgemein ----------
-
-  function showScreen(screen) {
-    el.setup.hidden = screen !== el.setup;
-    el.game.hidden = screen !== el.game;
-    window.scrollTo(0, 0);
-  }
 
   /** Neue Rundennummer faehrt von unten ein, damit man den Wechsel bemerkt. */
   function animateRound(round) {
@@ -317,34 +290,21 @@ export function createUi({
       el.helpWord.checked = state?.showHelpWordToImposter ?? false;
       draft.playerCount = state?.playerCount ?? 4;
       draft.playerNumber = state?.playerNumber ?? null;
-      draft.categories = new Set(state?.categories ?? defaults.categories);
       el.error.hidden = true;
       el.info.hidden = true;
       renderPlayerPicker();
-      renderCategories();
+      picker.set(state?.categories ?? defaults.categories);
       setCompact(compact && Boolean(state?.roomCode));
       lastRound = null;
-      showScreen(el.setup);
+      showScreen("screen-setup");
     },
 
-    /** Teilt den Link ueber das iOS-Teilen-Menue, sonst Zwischenablage, sonst Link anzeigen. */
     async shareInvite(url) {
       el.error.hidden = true;
       el.info.hidden = true;
-      if (navigator.share) {
-        try {
-          await navigator.share({ title: "Imposter", text: "Komm in meine Imposter-Runde:", url });
-          return;
-        } catch (err) {
-          if (err.name === "AbortError") return; // Nutzer hat das Menue geschlossen
-        }
-      }
-      try {
-        await navigator.clipboard.writeText(url);
-        el.info.textContent = "Link kopiert. Einfach in die Gruppe einfügen.";
-      } catch {
-        el.info.textContent = url;
-      }
+      const hint = await shareLink(url);
+      if (!hint) return;
+      el.info.textContent = hint;
       el.info.hidden = false;
     },
 
@@ -371,7 +331,7 @@ export function createUi({
       renderHelpWord(el.cardHelpWord, role.helpWord);
 
       setResolved(false);
-      showScreen(el.game);
+      showScreen("screen-game");
       animateRound(round);
     },
 

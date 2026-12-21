@@ -5,8 +5,10 @@ import {
   buildWordPool, categoryKey, checkCode, createRound, normalizeRoomCode, roleFor,
   validateRoom, validateSetup,
 } from "./game.js";
-import { buildInviteUrl, parseInvite, randomRoomCode } from "./invite.js";
+import { buildInviteUrl, parseInvite, parseRoomLink, randomRoomCode } from "./invite.js";
 import { hasSeenGuide, loadState, markGuideSeen, saveState } from "./storage.js";
+import { createOnline } from "./online.js";
+import { createOnlineUi } from "./online-ui.js";
 import { createUi } from "./ui.js";
 import { keepScreenOn } from "./wakelock.js";
 
@@ -31,8 +33,12 @@ function isSameRoom(a, b) {
     && categoryKey(a.categories ?? []) === categoryKey(b.categories ?? []);
 }
 
+const categories = CATEGORIES.map(({ id, name, special = false, words }) => (
+  { id, name, special, count: words.length }
+));
+
 const ui = createUi({
-  categories: CATEGORIES.map(({ id, name, special = false, words }) => ({ id, name, special, count: words.length })),
+  categories,
   defaults: { categories: DEFAULT_CATEGORY_IDS },
 
   async onStart(input) {
@@ -83,10 +89,35 @@ const ui = createUi({
     keepScreenOn(false);
     ui.showSetup(state, { compact: true });
   },
+  onHome() {
+    // Sonst landet man beim naechsten Oeffnen wieder direkt im Offline-Spiel.
+    if (state) {
+      state = { ...state, playing: false };
+      saveState(state);
+    }
+    online.openHome();
+  },
 });
 
+const online = createOnline({
+  createView: (callbacks) => createOnlineUi({ categories, onGuide: ui.showGuide, ...callbacks }),
+  confirm: ui.confirm,
+  defaultSettings: {
+    categories: DEFAULT_CATEGORY_IDS,
+    showHintToImposter: false,
+    showHelpWordToImposter: false,
+  },
+  wordlistVersion: WORDLIST_VERSION,
+  onOffline: () => ui.showSetup(state, { compact: hasOfflineGame() }),
+});
+
+function hasOfflineGame() {
+  return Boolean(state) && !validateSetup(normalizeSettings(state));
+}
+
+/** playing: true heisst, dass dieses Handy beim Oeffnen direkt weiterspielt. */
 function update(nextState) {
-  state = nextState;
+  state = { ...nextState, playing: true };
   saveState(state);
   renderGame();
 }
@@ -109,33 +140,40 @@ function renderGame() {
   keepScreenOn(true);
 }
 
-function start() {
-  const invite = parseInvite(window.location.hash);
-  if (invite) {
-    // Link-Teil entfernen, damit ein Neuladen nicht erneut die Einladung auswertet.
-    history.replaceState(null, "", window.location.pathname);
-    const room = normalizeSettings({ ...invite, categories: invite.categories ?? DEFAULT_CATEGORY_IDS });
-    if (!isSameRoom(state, room) && !validateRoom(room)) {
-      ui.showSetup({ ...room, playerNumber: null }, { compact: true });
-      return;
-    }
-    if (state && isSameRoom(state, room)) {
-      // Gleicher Raum: Runde behalten, aber die Imposter-Hilfen vom Gastgeber uebernehmen.
-      state = {
-        ...state,
-        showHintToImposter: room.showHintToImposter,
-        showHelpWordToImposter: room.showHelpWordToImposter,
-      };
-      saveState(state);
-    }
+/** Oeffnet eine Offline-Einladung. Liefert false, wenn der Link keine enthaelt. */
+function openInvite(hash) {
+  const invite = parseInvite(hash);
+  if (!invite) return false;
+  const room = normalizeSettings({ ...invite, categories: invite.categories ?? DEFAULT_CATEGORY_IDS });
+  if (isSameRoom(state, room)) {
+    // Gleicher Raum: Runde behalten, aber die Imposter-Hilfen vom Gastgeber uebernehmen.
+    update({
+      ...state,
+      showHintToImposter: room.showHintToImposter,
+      showHelpWordToImposter: room.showHelpWordToImposter,
+    });
+    return true;
   }
-  if (state && !validateSetup(normalizeSettings(state))) {
-    state = normalizeSettings(state);
-    renderGame();
-  } else {
-    ui.showSetup(state);
-  }
+  if (validateRoom(room)) return false;
+  ui.showSetup({ ...room, playerNumber: null }, { compact: true });
+  return true;
 }
+
+function start() {
+  const { hash } = window.location;
+  // Link-Teil entfernen, damit ein Neuladen nicht erneut die Einladung auswertet.
+  if (hash) history.replaceState(null, "", window.location.pathname);
+
+  const roomLink = parseRoomLink(hash);
+  if (roomLink) online.openLink(roomLink);
+  else if (openInvite(hash)) return;
+  else if (online.resume()) return;
+  else if (state?.playing && hasOfflineGame()) update(normalizeSettings(state));
+  else online.openHome();
+}
+
+// Einladungslink angetippt, waehrend die App in diesem Tab schon offen ist.
+window.addEventListener("hashchange", () => window.location.reload());
 
 start();
 

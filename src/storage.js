@@ -35,3 +35,23 @@ export function saveState(state) {
     // Privater Modus o. ae.: Spiel laeuft trotzdem, nur ohne Speichern.
   }
 }
+
+const ONLINE_KEY = "imposter.online.v1";
+
+/** Name fuer Online-Raeume und der Raum, in dem dieses Handy gerade ist (code: null = keiner). */
+export function loadOnline() {
+  try {
+    const { name = "", code = null } = JSON.parse(localStorage.getItem(ONLINE_KEY)) ?? {};
+    return { name, code };
+  } catch {
+    return { name: "", code: null };
+  }
+}
+
+export function saveOnline({ name, code }) {
+  try {
+    localStorage.setItem(ONLINE_KEY, JSON.stringify({ name, code }));
+  } catch {
+    // Ohne Speicher muss man nach einem Neuladen eben neu beitreten.
+  }
+}

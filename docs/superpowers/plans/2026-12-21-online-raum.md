@@ -246,7 +246,7 @@ test("Imposter verlässt den Raum, Name bleibt im Roster", () => equal(R3[uidByN
 
 ### Aufgabe 4: Startseite, Beitreten, Lobby
 
-**Files:** Create `src/online.js`, `src/online-ui.js`, `src/category-picker.js`. Modify `index.html`, `style.css`, `src/main.js`, `src/ui.js`, `src/invite.js`, `src/storage.js`. Test `tests/room.test.js`
+**Files:** Create `src/online.js`, `src/online-ui.js`, `src/category-picker.js`, `src/screens.js`, `src/share.js`. Modify `index.html`, `style.css`, `src/main.js`, `src/ui.js`, `src/invite.js`, `src/storage.js`. Test `tests/room.test.js`
 
 **Interfaces:**
 - Consumes: alles aus Aufgabe 1 und 3
@@ -257,13 +257,13 @@ test("Imposter verlässt den Raum, Name bleibt im Roster", () => equal(R3[uidByN
   - `createOnlineUi(callbacks)` mit `showHome({ name, notice })`, `showJoin({ code, name, error })`, `showLobby(view)`, `setConnected(boolean)`
   - `createOnline({ ui, onOffline }): { openHome(notice?), openLink(code), resume(): Promise<boolean> }`
 
-- [ ] **Schritt 1:** Tests ergänzen: `parseRoomLink("#o=4827")` ergibt `"4827"`, `"#o=12"` und `"#r=4827&n=4"` ergeben null, `parseInvite("#o=4827")` ergibt null.
-- [ ] **Schritt 2:** Screens `screen-home`, `screen-join`, `screen-lobby` nach der Skizze in der Spec bauen. Knöpfe der Startseite: "Raum hosten", "Raum beitreten", "Ohne Internet spielen".
-- [ ] **Schritt 3:** Startreihenfolge in `main.js`: Raumlink, alter Einladungslink, gespeicherter Online-Raum, laufendes Offline-Spiel, Startseite.
-- [ ] **Schritt 4:** Texte: "Diesen Raum gibt es nicht.", "Der Raum ist voll.", "Diesen Namen gibt es hier schon.", "Neue Version verfügbar. Bitte lade die Seite neu.", "Keine Verbindung. Ihr könnt ohne Internet spielen.", "Der Host hat den Raum geschlossen.", "Der Host hat dich entfernt."
-- [ ] **Schritt 5:** Mit drei getrennten Browser-Profilen prüfen: beitreten, doppelter Name, falscher Code, entfernen, Raum schließen, neu laden. Name `<b>Max</b>` erscheint wörtlich. Der Host sieht Kategorien und Hilfen, die anderen "Warten auf Lena". Starten ist unter 3 Spielern gesperrt.
-- [ ] **Schritt 6:** Offline-Modus einmal komplett durchspielen. Testseite: 0 Fehler.
-- [ ] **Schritt 7:** Git-Befehle nennen, Feedback abwarten.
+- [x] **Schritt 1:** Tests ergänzen: `parseRoomLink("#o=4827")` ergibt `"4827"`, `"#o=12"` und `"#r=4827&n=4"` ergeben null, `parseInvite("#o=4827")` ergibt null.
+- [x] **Schritt 2:** Screens `screen-home`, `screen-join`, `screen-lobby` nach der Skizze in der Spec bauen. Knöpfe der Startseite: "Raum hosten", "Raum beitreten", "Ohne Internet spielen".
+- [x] **Schritt 3:** Startreihenfolge in `main.js`: Raumlink, alter Einladungslink, gespeicherter Online-Raum, laufendes Offline-Spiel, Startseite.
+- [x] **Schritt 4:** Texte: "Diesen Raum gibt es nicht.", "Der Raum ist voll.", "Diesen Namen gibt es hier schon.", "Neue Version verfügbar. Bitte lade die Seite neu.", "Keine Verbindung. Ihr könnt ohne Internet spielen.", "Der Host hat den Raum geschlossen.", "Der Host hat dich entfernt."
+- [x] **Schritt 5:** Mit simulierten Handys (`createSync({ temporary: true })`) prüfen: beitreten, doppelter Name, falscher Code, entfernen, Raum schließen, neu laden. Name `<b>Max</b>` erscheint wörtlich. Der Host sieht Kategorien und Hilfen, die anderen "Warten auf Lena". Starten ist unter 3 Spielern gesperrt.
+- [x] **Schritt 6:** Offline-Modus einmal komplett durchspielen. Testseite: 0 Fehler.
+- [x] **Schritt 7:** Git-Befehle nennen, Feedback abwarten.
 
 ---
 
@@ -308,7 +308,7 @@ test("Imposter verlässt den Raum, Name bleibt im Roster", () => equal(R3[uidByN
 
 - [ ] **Schritt 1:** Bei getrennter Verbindung Hinweis "Verbindung weg, ich versuche es weiter" zeigen und Host-Knöpfe und Einloggen sperren. Die Karte bleibt nutzbar.
 - [ ] **Schritt 2:** Prüfen: Verbindung eines Spielers und des Hosts trennen und wiederherstellen, Host neu laden, Browser schließen und öffnen.
-- [ ] **Schritt 3:** Alle neuen Dateien aus `src/` in `FILES` in `sw.js` eintragen. `tests/` und das SDK nicht. Ohne Netz neu laden: Der Offline-Modus startet.
+- [ ] **Schritt 3:** Prüfen, dass alle Dateien aus `src/` in `FILES` in `sw.js` stehen (jede Aufgabe trägt ihre neuen Dateien selbst ein). `tests/` und das SDK nicht. Ohne Netz neu laden: Der Offline-Modus startet.
 - [ ] **Schritt 4:** Kurzanleitung, README und CLAUDE.md anpassen: Online-Modus, neue Module, Regeln von Hand in die Konsole kopieren, "kein Backend" und "Voting mündlich" berichtigen.
 - [ ] **Schritt 5 (Nutzer):** In der Google Cloud Console den Browser-Schlüssel auf `https://aidinidi7.github.io/*` und `http://localhost:8080/*` beschränken. Danach Online-Modus an beiden Adressen prüfen.
 - [ ] **Schritt 6:** `python tools/test_rules.py` und die Testseite ein letztes Mal laufen lassen. Schickt das Skript keinen passenden `Referer`, sperrt die Beschränkung es aus: Header `Referer: http://localhost:8080/` setzen.

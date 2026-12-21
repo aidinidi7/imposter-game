@@ -38,3 +38,19 @@ export function parseInvite(hash) {
     showHelpWordToImposter: params.get("w") === "1",
   };
 }
+
+/** Link in einen Online-Raum. Einstellungen stehen im Raum selbst, der Code genuegt. */
+export function buildRoomUrl(code, location = window.location) {
+  return `${location.origin}${location.pathname}#${new URLSearchParams({ o: code })}`;
+}
+
+/** Liest den Raumcode aus einem Online-Link oder gibt null zurueck. */
+export function parseRoomLink(hash) {
+  const code = new URLSearchParams(hash.replace(/^#/, "")).get("o");
+  return isOnlineCode(code) ? code : null;
+}
+
+/** Online-Raeume haben immer genau vier Ziffern. */
+export function isOnlineCode(code) {
+  return /^\d{4}$/.test(code ?? "");
+}
