@@ -12,7 +12,7 @@ import { createVoting, renderTally } from "./voting-ui.js";
 const $ = (id) => document.getElementById(id);
 
 /** So lange sind neue Host-Knoepfe gesperrt, damit ein Doppeltipp nicht gleich den naechsten trifft. */
-const ACTION_COOLDOWN_MS = 700;
+const ACTION_COOLDOWN_MS = 350;
 const ARMED_MS = 3000;
 
 const RESULT_LABELS = { caught: "Imposter erwischt", escaped: "Imposter gewinnt" };

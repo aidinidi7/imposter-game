@@ -23,7 +23,7 @@ function openDialog(dialog) {
 }
 
 /** Button reagiert nach einem Tipp kurz nicht, damit ein Doppeltipp nicht zwei Runden weiterspringt. */
-function onClickWithCooldown(button, handler, ms = 1000) {
+function onClickWithCooldown(button, handler, ms = 350) {
   button.addEventListener("click", () => {
     button.disabled = true;
     setTimeout(() => {
