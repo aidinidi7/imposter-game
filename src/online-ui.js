@@ -4,7 +4,7 @@ import { createCard, renderHelpWord, setWord } from "./card.js";
 import { countWords, createCategoryPicker } from "./category-picker.js";
 import { MAX_PLAYERS } from "./game.js";
 import { slideIn } from "./motion.js";
-import { createCrew } from "./pixels.js";
+import { createCrew, createOfflineIcon } from "./pixels.js";
 import { showScreen } from "./screens.js";
 import { createVoting, renderTally } from "./voting-ui.js";
 
@@ -97,7 +97,13 @@ export function createOnlineUi({
   $("home-crew").replaceChildren(...createCrew(5, 5));
   $("btn-host").addEventListener("click", onHost);
   $("btn-join").addEventListener("click", onJoin);
+  $("btn-offline").append(createOfflineIcon());
   $("btn-offline").addEventListener("click", onOffline);
+  // Der Einstieg ist nur ein Symbol. Ohne Netz ist er der einzige Weg ins Spiel, dann mit Text.
+  const labelOfflineButton = () => { $("offline-label").hidden = navigator.onLine; };
+  window.addEventListener("online", labelOfflineButton);
+  window.addEventListener("offline", labelOfflineButton);
+  labelOfflineButton();
   $("btn-home-guide").addEventListener("click", onGuide);
   $("btn-join-back").addEventListener("click", onBack);
   $("btn-share-room").addEventListener("click", onShare);

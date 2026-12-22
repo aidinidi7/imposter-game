@@ -310,6 +310,6 @@ test("Imposter verlässt den Raum, Name bleibt im Roster", () => equal(R3[uidByN
 - [ ] **Schritt 2:** Prüfen: Verbindung eines Spielers und des Hosts trennen und wiederherstellen, Host neu laden, Browser schließen und öffnen.
 - [x] **Schritt 3:** Prüfen, dass alle Dateien aus `src/` in `FILES` in `sw.js` stehen (jede Aufgabe trägt ihre neuen Dateien selbst ein). `tests/` und das SDK nicht. Ohne Netz neu laden: Der Offline-Modus startet.
 - [x] **Schritt 4:** Kurzanleitung, README und CLAUDE.md anpassen: Online-Modus, neue Module, Regeln von Hand in die Konsole kopieren, "kein Backend" und "Voting mündlich" berichtigen.
-- [x] **Schritt 5 (Nutzer):** In der Google Cloud Console den Browser-Schlüssel auf `https://aidinidi7.github.io/*` und `http://localhost:8080/*` beschränken. Danach Online-Modus an beiden Adressen prüfen. (Live-Seite im Browser geprüft; `localhost` nur über `test_rules.py`, die Testseite steht noch aus.)
-- [ ] **Schritt 6:** `python tools/test_rules.py` und die Testseite ein letztes Mal laufen lassen. Schickt das Skript keinen passenden `Referer`, sperrt die Beschränkung es aus: Header `Referer: http://localhost:8080/` setzen.
+- [x] **Schritt 5 (Nutzer):** In der Google Cloud Console den Browser-Schlüssel auf `https://aidinidi7.github.io/*` und `http://localhost:8080/*` beschränken. Danach Online-Modus an beiden Adressen prüfen.
+- [x] **Schritt 6:** `python tools/test_rules.py` und die Testseite ein letztes Mal laufen lassen. Schickt das Skript keinen passenden `Referer`, sperrt die Beschränkung es aus: Header `Referer: http://localhost:8080/` setzen.
 - [ ] **Schritt 7:** Git-Befehle nennen. Nach dem Push Probespiel auf echten Handys, je ein iPhone und ein Android, einmal WLAN und einmal Mobilfunk.

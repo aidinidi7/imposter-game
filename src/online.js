@@ -15,7 +15,7 @@ const ERROR_TEXTS = {
   full: "Der Raum ist voll.",
   "name-taken": "Diesen Namen gibt es hier schon.",
   version: "Neue Version verfügbar. Bitte lade die Seite neu.",
-  unavailable: "Keine Verbindung. Ihr könnt ohne Internet spielen.",
+  unavailable: "Keine Verbindung. Ohne Internet geht es auf der Startseite unten rechts.",
   denied: "Das hat nicht geklappt. Bitte versuch es noch einmal.",
 };
 const errorText = (error) => ERROR_TEXTS[error.code] ?? ERROR_TEXTS.unavailable;
@@ -67,7 +67,14 @@ export function createOnline({
   const view = createView({
     onHost: () => openJoin("host"),
     onJoin: () => openJoin("join"),
-    onOffline() {
+    async onOffline() {
+      const confirmed = await confirm({
+        title: "Ohne Internet spielen",
+        text: "Für unterwegs ohne Netz: Alle geben denselben Code ein, jeder wählt eine eigene Nummer. "
+          + "Abgestimmt wird mündlich.",
+        confirmLabel: "Weiter",
+      });
+      if (!confirmed) return;
       step += 1;
       onOffline();
     },

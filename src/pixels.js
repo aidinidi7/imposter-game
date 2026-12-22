@@ -1,4 +1,4 @@
-// Pixelgrafik fuer das Handheld-Design: Abdeckung der Karte und kleine Gesichter.
+// Pixelgrafik fuer das Handheld-Design: Abdeckung der Karte, kleine Gesichter und Offline-Symbol.
 // Reine Deko, kennt weder Spielregeln noch Zustand.
 
 const COVER_COLUMNS = 11;
@@ -41,6 +41,18 @@ const MASKED_FACE = [
   ".######.",
 ];
 
+// Empfangsbalken mit einem x: kein Netz.
+const NO_SIGNAL = [
+  "#.#.....##",
+  ".#......##",
+  "#.#..##.##",
+  ".....##.##",
+  ".....##.##",
+  "..##.##.##",
+  "..##.##.##",
+  "..##.##.##",
+];
+
 /**
  * Pixel, die das Wort verdecken. Jeder bekommt ueber --delay einen eigenen Zeitpunkt,
  * damit sich das Bild beim Aufdecken verstreut aufloest. Die Reihenfolge ist fest.
@@ -57,10 +69,10 @@ export function createCover() {
   });
 }
 
-function createFace(bitmap) {
+function createBitmap(bitmap) {
   const ns = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(ns, "svg");
-  svg.setAttribute("viewBox", "0 0 8 8");
+  svg.setAttribute("viewBox", `0 0 ${bitmap[0].length} ${bitmap.length}`);
   const path = document.createElementNS(ns, "path");
   path.setAttribute("d", bitmap.flatMap((row, y) => (
     [...row].map((cell, x) => (cell === "#" ? `M${x} ${y}h1v1h-1z` : ""))
@@ -73,8 +85,14 @@ function createFace(bitmap) {
 export function createCrew(count, maskedNumber) {
   return Array.from({ length: count }, (_, i) => {
     const masked = i + 1 === maskedNumber;
-    const face = createFace(masked ? MASKED_FACE : FACE);
+    const face = createBitmap(masked ? MASKED_FACE : FACE);
     if (masked) face.classList.add("is-masked");
     return face;
   });
+}
+
+export function createOfflineIcon() {
+  const icon = createBitmap(NO_SIGNAL);
+  icon.setAttribute("aria-hidden", "true");
+  return icon;
 }

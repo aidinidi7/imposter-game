@@ -16,7 +16,7 @@ Auf dem iPhone in Safari öffnen, dann Teilen und "Zum Home-Bildschirm".
 
 ### Ohne Internet
 
-Das Spiel läuft auch offline, wenn die Seite vorher einmal geladen wurde. Alle geben denselben Raumcode, dieselbe Spieleranzahl und dieselben Kategorien ein, und jeder wählt eine eigene Nummer. Abgestimmt wird dann mündlich, und jeder tippt selbst auf "Nächste Runde".
+Das Spiel läuft auch offline, wenn die Seite vorher einmal geladen wurde. Der Einstieg ist das kleine Symbol unten rechts auf der Startseite. Alle geben denselben Raumcode, dieselbe Spieleranzahl und dieselben Kategorien ein, und jeder wählt eine eigene Nummer. Abgestimmt wird dann mündlich, und jeder tippt selbst auf "Nächste Runde".
 
 ## Lokal starten
 
