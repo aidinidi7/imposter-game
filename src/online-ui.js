@@ -46,7 +46,9 @@ export function createOnlineUi({
     room: $("online-room"),
     round: $("online-round"),
     starter: $("online-starter"),
+    turnRow: $("online-turn-row"),
     turn: $("online-turn"),
+    skip: $("btn-skip"),
     card: $("online-card"),
     waiting: $("online-waiting"),
     voting: $("online-voting"),
@@ -123,6 +125,7 @@ export function createOnlineUi({
   el.leave.addEventListener("click", onLeave);
   el.roundLeave.addEventListener("click", onLeave);
   el.start.addEventListener("click", onStart);
+  el.skip.addEventListener("click", () => onAction("skip"));
   el.points.addEventListener("change", reportSettings);
   el.hint.addEventListener("change", reportSettings);
   el.helpWord.addEventListener("change", reportSettings);
@@ -219,13 +222,16 @@ export function createOnlineUi({
   }
 
   function buildRound({
-    round, starterName, turn, phase, isPlaying, role, candidates, tally, solution, isGuessing, scores, actions,
+    round, starterName, turn, canSkip, phase, isPlaying, role, candidates, tally, solution, isGuessing, scores,
+    actions,
   }) {
     el.round.textContent = round;
     if (shownRound !== null && shownRound !== round) slideIn(el.round);
     shownRound = round;
     el.starter.textContent = starterName;
     setText(el.turn, turn);
+    el.skip.hidden = !canSkip;
+    el.turnRow.hidden = !turn && !canSkip;
 
     const isSolved = phase === "imposter" || phase === "word";
     el.waiting.hidden = isPlaying;
@@ -263,7 +269,7 @@ export function createOnlineUi({
 
   function updateActions() {
     const locked = el.actions.dataset.cooldown || el.actions.dataset.offline;
-    for (const button of el.actions.children) button.disabled = Boolean(locked);
+    for (const button of [...el.actions.children, el.skip]) button.disabled = Boolean(locked);
   }
 
   return {

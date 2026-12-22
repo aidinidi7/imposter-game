@@ -91,7 +91,7 @@ export function createOnline({
     onShare: async () => view.showShareInfo(await shareLink(buildRoomUrl(session.code))),
     onRemove: removePlayer,
     onSettings: changeSettings,
-    onStart: startRound,
+    onStart: () => startRound("start"),
     onAction: handleAction,
     onSelectVote: selectVote,
     onLockVote: lockVote,
@@ -389,6 +389,7 @@ export function createOnline({
       scores: showsPoints
         ? rankPlayers(byNumber.map((uid) => ({ uid, name: nameOf(uid), gain: gains[uid] ?? 0 })), game.scores)
         : null,
+      canSkip: isHost && game.phase === "card",
       actions: isHost ? HOST_ACTIONS[actionKey(solved)] ?? [] : [],
       status: !connected ? DISCONNECTED : session.problem ?? roundStatus({ isHost, hostName, ...solved }),
     });
@@ -422,7 +423,7 @@ export function createOnline({
   }
 
   function handleAction(id) {
-    if (id === "start") startRound();
+    if (id === "start" || id === "skip") startRound(id);
     else if (id === "count") countVotes();
     else if (id === "resolve") act("resolve", { outcome: session.tally?.winner });
     else if (id === "showWord") showWord();
@@ -471,7 +472,8 @@ export function createOnline({
     return true;
   }
 
-  async function startRound() {
+  /** action: "start" nach Lobby oder Aufloesung, "skip" fuer ein anderes Wort mitten in der Runde. */
+  async function startRound(action) {
     const current = session;
     const missing = playerList(current.room.players).filter(({ uid, online }) => !online && uid !== current.sync.uid);
     let excluded = [];
@@ -493,7 +495,7 @@ export function createOnline({
       render();
       return;
     }
-    act("start", { roster });
+    act(action, { roster });
   }
 
   function lobbyBlocker({ isHost, connected, players, settings }) {

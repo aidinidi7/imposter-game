@@ -52,16 +52,17 @@ export function tallyVotes(votes) {
   return { counts, winner: leaders.length === 1 ? leaders[0] : null };
 }
 
+function newRound(game, { roster }) {
+  if (Object.keys(roster ?? {}).length < MIN_PLAYERS) return null;
+  // Der Punktestand gilt fuer den ganzen Raum, alles andere faengt neu an.
+  const scores = game.scores ? { scores: game.scores } : {};
+  return { phase: "card", round: game.round + 1, attempt: 1, roster, ...scores };
+}
+
 const TRANSITIONS = {
-  start: {
-    from: ["lobby", "word"],
-    apply(game, { roster }) {
-      if (Object.keys(roster ?? {}).length < MIN_PLAYERS) return null;
-      // Der Punktestand gilt fuer den ganzen Raum, alles andere faengt neu an.
-      const scores = game.scores ? { scores: game.scores } : {};
-      return { phase: "card", round: game.round + 1, attempt: 1, roster, ...scores };
-    },
-  },
+  start: { from: ["lobby", "word"], apply: newRound },
+  // Wort gefaellt nicht oder kennt keiner. Eigene Aktion, damit ein Doppeltipp auf "start" nichts ueberspringt.
+  skip: { from: ["card"], apply: newRound },
   startVoting: { from: ["card"], apply: (game) => ({ ...game, phase: "voting" }) },
   count: { from: ["voting"], apply: (game) => ({ ...game, phase: "counted" }) },
   keepPlaying: {

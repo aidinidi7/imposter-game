@@ -64,6 +64,14 @@ test("neue Runde beginnt ohne altes Ergebnis", () => {
 test("Doppeltipp überspringt nichts", () => {
   equal(nextGame(nextGame(LOBBY, "start", { roster: R3 }), "start", { roster: R3 }), null);
 });
+test("Wort überspringen: neue Runde, Punktestand bleibt", () => {
+  const game = nextGame({ ...CARD, round: 3, attempt: 2, scores: { a: 2 } }, "skip", { roster: R3 });
+  equal(game, { phase: "card", round: 4, attempt: 1, roster: R3, scores: { a: 2 } });
+});
+test("Überspringen geht nur, solange die Karte zu sehen ist", () => {
+  equal([LOBBY, COUNTED, WORD].map((game) => nextGame(game, "skip", { roster: R3 })), [null, null, null]);
+  equal(nextGame(CARD, "skip", { roster: R2 }), null);
+});
 test("ganze Runde mit Abstimmung", () => {
   let game = nextGame(LOBBY, "start", { roster: R3 });
   const phases = [game.phase];

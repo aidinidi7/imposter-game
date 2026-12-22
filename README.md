@@ -9,7 +9,7 @@ Auf dem iPhone in Safari öffnen, dann Teilen und "Zum Home-Bildschirm".
 ## So wird gespielt
 
 1. Einer hostet einen Raum und teilt den Link. Die anderen geben nur ihren Namen ein.
-2. Karte gedrückt halten: Alle sehen dasselbe Wort, nur der Imposter nicht.
+2. Karte gedrückt halten: Alle sehen dasselbe Wort, nur der Imposter nicht. Gefällt es nicht, tippt der Host auf "Skip" und alle bekommen ein neues.
 3. Reihum sagt jeder ein passendes Wort. Der Imposter versucht, nicht aufzufallen.
 4. Abstimmen, in der App oder mündlich. Bei Gleichstand geht es mit demselben Wort weiter.
 5. Der Host löst für alle auf und startet die nächste Runde.
