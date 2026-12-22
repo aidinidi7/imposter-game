@@ -14,6 +14,7 @@
           "categories": { ".validate": "newData.isString() && newData.val().length <= 400 && newData.val().matches(/^[a-z.]+$/) && newData.parent().parent().child('game/phase').val() === 'lobby'" },
           "showHintToImposter": { ".validate": "newData.isBoolean() && newData.parent().parent().child('game/phase').val() === 'lobby'" },
           "showHelpWordToImposter": { ".validate": "newData.isBoolean() && newData.parent().parent().child('game/phase').val() === 'lobby'" },
+          "withPoints": { ".validate": "newData.isBoolean() && newData.parent().parent().child('game/phase').val() === 'lobby'" },
           "$other": { ".validate": false }
         },
         "players": {
@@ -31,6 +32,12 @@
           "phase": { ".validate": "newData.isString() && newData.val().matches(/^(lobby|card|voting|counted|imposter|word)$/)" },
           "round": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9999" },
           "attempt": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 99" },
+          "scores": {
+            "$uid": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 99999" }
+          },
+          "gains": {
+            "$uid": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 2 && newData.parent().parent().child('roster').hasChild($uid)" }
+          },
           "outcome": { ".validate": "newData.isString() && newData.parent().child('roster').hasChild(newData.val())" },
           "roster": {
             "$uid": {
@@ -40,6 +47,13 @@
               "$other": { ".validate": false }
             }
           },
+          "$other": { ".validate": false }
+        },
+        "guess": {
+          ".write": "auth != null && newData.exists() && data.parent().child('settings/withPoints').val() === true && data.parent().child('game/phase').val() === 'imposter' && data.parent().child('game/outcome').val() === auth.uid && data.child('round').val() !== data.parent().child('game/round').val()",
+          ".validate": "newData.hasChildren(['round', 'text'])",
+          "round": { ".validate": "newData.val() === newData.parent().parent().child('game/round').val()" },
+          "text": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40" },
           "$other": { ".validate": false }
         },
         "$other": { ".validate": false }

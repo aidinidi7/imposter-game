@@ -103,6 +103,10 @@
       </div>
 
       <div id="lobby-settings" class="stack" hidden>
+        <label class="toggle">
+          <input id="lobby-points" type="checkbox">
+          <span>Mit Punkten spielen</span>
+        </label>
         <div class="field">
           <div class="field-head">
             <span class="label">Kategorien</span>
@@ -145,6 +149,7 @@
           <strong id="online-starter"></strong>
         </div>
       </div>
+      <p id="online-turn" class="turn" hidden></p>
 
       <div id="online-card" class="card" role="button" tabindex="0"
            aria-label="Gedrückt halten, um deine Rolle zu sehen"></div>
@@ -170,12 +175,28 @@
         <div id="online-crew" class="crew reveal-2" aria-hidden="true"></div>
         <span id="online-result" class="card-label reveal-2"></span>
         <span id="online-imposter" class="card-word reveal-2"></span>
+        <div id="online-guess-group" class="word-group" hidden>
+          <span id="online-guess-label" class="card-label"></span>
+          <span id="online-guess" class="card-word"></span>
+        </div>
         <div id="online-word-group" class="word-group" hidden>
-          <span class="card-label reveal-1">Das Wort war</span>
+          <span id="online-word-label" class="card-label reveal-1">Das Wort war</span>
           <span id="online-word" class="card-word reveal-1"></span>
           <span id="online-helpword" class="card-helpword reveal-1" hidden></span>
         </div>
+        <span id="online-verdict" class="card-label" hidden></span>
       </div>
+
+      <form id="guess-form" class="guess-form" hidden novalidate>
+        <label class="label" for="guess-input">Welches Wort war es? Gibt 1 Punkt.</label>
+        <div class="input-row">
+          <input id="guess-input" class="input input-name" type="text" autocomplete="off"
+                 autocapitalize="words" spellcheck="false" enterkeyhint="send" maxlength="40">
+          <button id="btn-guess" type="submit" class="primary">Raten</button>
+        </div>
+      </form>
+
+      <ul id="online-scores" class="players scores" hidden></ul>
 
       <p id="online-status" class="lobby-status" role="status"></p>
       <div id="online-actions" class="actions"></div>

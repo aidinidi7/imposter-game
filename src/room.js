@@ -1,5 +1,6 @@
 // Reine Logik fuer den Online-Raum. Kein DOM, kein Firebase, dadurch ohne Netz testbar.
 import { MAX_PLAYERS, MIN_PLAYERS } from "./game.js";
+import { addGains } from "./points.js";
 
 export const MAX_NAME_LENGTH = 16;
 
@@ -56,7 +57,9 @@ const TRANSITIONS = {
     from: ["lobby", "word"],
     apply(game, { roster }) {
       if (Object.keys(roster ?? {}).length < MIN_PLAYERS) return null;
-      return { phase: "card", round: game.round + 1, attempt: 1, roster };
+      // Der Punktestand gilt fuer den ganzen Raum, alles andere faengt neu an.
+      const scores = game.scores ? { scores: game.scores } : {};
+      return { phase: "card", round: game.round + 1, attempt: 1, roster, ...scores };
     },
   },
   startVoting: { from: ["card"], apply: (game) => ({ ...game, phase: "voting" }) },
@@ -69,7 +72,13 @@ const TRANSITIONS = {
     from: ["card", "counted"],
     apply: (game, { outcome }) => ({ ...game, phase: "imposter", ...(outcome ? { outcome } : {}) }),
   },
-  showWord: { from: ["imposter"], apply: (game) => ({ ...game, phase: "word" }) },
+  // gains fehlt, wenn ohne Punkte gespielt wird.
+  showWord: {
+    from: ["imposter"],
+    apply: (game, { gains }) => ({
+      ...game, phase: "word", ...(gains ? { gains, scores: addGains(game.scores, gains) } : {}),
+    }),
+  },
   toLobby: { from: ["word"], apply: (game) => ({ ...game, phase: "lobby" }) },
 };
 

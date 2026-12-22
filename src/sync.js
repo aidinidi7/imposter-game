@@ -195,6 +195,11 @@ export async function createSync({ temporary = false } = {}) {
       });
     },
 
+    /** Ein Tipp pro Runde. Firebase nimmt ihn nur vom Gewaehlten an, solange das Wort nicht gezeigt ist. */
+    submitGuess(code, guess) {
+      return update({ [`rooms/${code}/guess`]: guess });
+    },
+
     removePlayer(code, playerUid) {
       return update({ [`rooms/${code}/players/${playerUid}`]: null });
     },

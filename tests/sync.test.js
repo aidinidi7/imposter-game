@@ -5,7 +5,9 @@ import { createSync } from "../src/sync.js";
 import { equal, ok, rejects, report, test } from "./harness.js";
 
 const VERSION = 8;
-const SETTINGS = { categories: ["essen", "orte"], showHintToImposter: false, showHelpWordToImposter: true };
+const SETTINGS = {
+  categories: ["essen", "orte"], showHintToImposter: false, showHelpWordToImposter: true, withPoints: true,
+};
 
 let host, ben, tom;
 let code;
@@ -103,6 +105,22 @@ test("nach Gleichstand startet die Abstimmung leer", async () => {
   stops.push(ben.watchLocked(code, ballotId(seen.ben.game), (uids) => { locked = uids; }));
   await until(() => locked, "Zähler geladen");
   equal(locked, []);
+});
+
+test("nur der Gewählte rät, und nur einmal", async () => {
+  await hostDoes("count");
+  await hostDoes("resolve", { outcome: tom.uid });
+  await rejects(ben.submitGuess(code, { round: 1, text: "Pizza" }), "denied");
+  await tom.submitGuess(code, { round: 1, text: "Pizza" });
+  await until(() => seen.ben.guess?.text === "Pizza", "Tipp kommt an");
+  await rejects(tom.submitGuess(code, { round: 1, text: "Pasta" }), "denied");
+});
+
+test("Punktestand kommt überall an und bleibt in der nächsten Runde", async () => {
+  await hostDoes("showWord", { gains: { [ben.uid]: 1, [tom.uid]: 1 } });
+  equal(seen.tom.game.scores, { [ben.uid]: 1, [tom.uid]: 1 });
+  await hostDoes("start", { roster: createRoster(seen.host.players) });
+  equal([seen.tom.game.round, seen.tom.game.scores[ben.uid]], [2, 1]);
 });
 
 test("verlassen und entfernen", async () => {

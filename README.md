@@ -14,6 +14,12 @@ Auf dem iPhone in Safari öffnen, dann Teilen und "Zum Home-Bildschirm".
 4. Abstimmen, in der App oder mündlich. Bei Gleichstand geht es mit demselben Wort weiter.
 5. Der Host löst für alle auf und startet die nächste Runde.
 
+In der Lobby kann der Host "Mit Punkten spielen" einschalten:
+
+- 1 Punkt für jeden, der den Imposter richtig gewählt hat
+- 2 Punkte für den Imposter, wenn der Falsche gewählt wird
+- 1 Punkt für den erwischten Imposter, wenn er danach das Wort errät. Er tippt es auf seinem Handy ein, bei Tippfehlern entscheidet der Host.
+
 ### Ohne Internet
 
 Das Spiel läuft auch offline, wenn die Seite vorher einmal geladen wurde. Der Einstieg ist das kleine Symbol unten rechts auf der Startseite. Alle geben denselben Raumcode, dieselbe Spieleranzahl und dieselben Kategorien ein, und jeder wählt eine eigene Nummer. Abgestimmt wird dann mündlich, und jeder tippt selbst auf "Nächste Runde".
@@ -39,6 +45,6 @@ Die Sicherheitsregeln prüft `python tools/test_rules.py` gegen das echte Fireba
 
 ## Online-Modus
 
-Der gemeinsame Spielstand liegt in einer Firebase Realtime Database im kostenlosen Spark-Tarif. Gespeichert werden der eingegebene Name, eine anonyme Kennung, der Spielstand und die Stimmen. Schließt der Host den Raum, wird er gelöscht. Sonst gilt der Code 24 Stunden nach der letzten Aktivität als frei, und ein neuer Raum mit diesem Code überschreibt den alten.
+Der gemeinsame Spielstand liegt in einer Firebase Realtime Database im kostenlosen Spark-Tarif. Gespeichert werden der eingegebene Name, eine anonyme Kennung, der Spielstand mit Punkten, die Stimmen und der Tipp des Imposters. Schließt der Host den Raum, wird er gelöscht. Sonst gilt der Code 24 Stunden nach der letzten Aktivität als frei, und ein neuer Raum mit diesem Code überschreibt den alten.
 
 Der Schlüssel in `src/firebase-config.js` ist öffentlich und kein Geheimnis. Den Zugriff regelt `database.rules.json`. Änderungen daran müssen von Hand in der Firebase-Konsole veröffentlicht werden.

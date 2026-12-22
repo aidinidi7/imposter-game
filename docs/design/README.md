@@ -7,9 +7,10 @@ Ersatz, falls das nicht gefällt: **Spielkarton in Petrol**.
 |---|---|
 | `entwuerfe.html` | Alle sechs Richtungen: Spielkarton, Zettelchen, Bierdeckel, Handheld, Geschwärzt, Milchglas |
 | `farbkombis.html` | Handheld in acht Farben und Spielkarton in vier Farben, zum Umschalten |
+| `punkte.html` | Entwurf für Punkte und Raten im Online-Raum (inzwischen umgesetzt), nutzt die echte `style.css` (über `serve.py` öffnen) |
 | `farben.css` | Die acht Handheld-Farben, fertig zum Kopieren in `style.css` |
 
-Die beiden HTML-Dateien einfach per Doppelklick im Browser öffnen. Sie laden ihre Schriften von Google Fonts, brauchen also Internet. Die Karte lässt sich in jedem Entwurf gedrückt halten.
+`entwuerfe.html` und `farbkombis.html` einfach per Doppelklick im Browser öffnen. Sie laden ihre Schriften von Google Fonts, brauchen also Internet. Die Karte lässt sich in jedem Entwurf gedrückt halten.
 
 ## Andere Handheld-Farbe
 

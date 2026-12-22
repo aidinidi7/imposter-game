@@ -108,6 +108,7 @@ const online = createOnline({
     categories: DEFAULT_CATEGORY_IDS,
     showHintToImposter: false,
     showHelpWordToImposter: false,
+    withPoints: false,
   },
   wordlistVersion: WORDLIST_VERSION,
   onOffline: () => ui.showSetup(state, { compact: hasOfflineGame() }),

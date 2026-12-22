@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Entwurf: Punkte und Raten</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../style.css">
+<style>
+/* Nur der Rahmen dieser Seite. Alles in den Handys kommt aus der echten style.css. */
+body { background: #2b2b2d; }
+.phones { display: flex; flex-wrap: wrap; gap: 28px; padding: 24px; }
+figure { margin: 0; width: 360px; }
+figcaption { min-height: 48px; margin-bottom: 10px; color: #f4f4f2; font-size: 17px; font-weight: 600; }
+.phone { height: 740px; overflow: hidden; border-radius: 30px; background: var(--bg); }
+.phone .app { width: 360px; min-height: 740px; height: 740px; }
+/* Neu fuer Punkte und Raten, Vorschlag */
+.points { margin-left: auto; padding-right: 10px; font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.gain { margin-left: auto; color: var(--lcd); font-weight: 700; }
+.gain + .points { margin-left: 0; min-width: 34px; text-align: right; }
+.scores li { min-height: 42px; padding-block: 4px; }
+.scores .player-name { font-size: 18px; }
+.panel.is-short { min-height: 0; padding-block: 14px; }
+.phone .solution .crew { margin: 8px 0 4px; }
+.actions .primary { padding-inline: 6px; font-size: 18px; }
+.screen:not([hidden]) { animation: none; }
+.quote { font-size: 34px; line-height: 1; }
+</style>
+</head>
+<body>
+<div class="phones">
+
+<figure><figcaption>1. Lobby beim Host: ein Schalter, Punkte bei jedem Namen</figcaption>
+<div class="phone"><main class="app"><section class="screen">
+  <header class="topbar"><button class="ghost small">Raum schließen</button><span class="meta">3 Runden gespielt</span></header>
+  <div class="summary"><div class="summary-main"><span class="label">Raum</span><span class="summary-code code">4827</span></div><button class="ghost small">Link teilen</button></div>
+  <div class="field"><div class="field-head"><span class="label">Spieler</span><span class="label">4 von 10</span></div>
+    <ul class="players" data-players="Lena:4,Max:3:du,Tom:1,Mia:0"></ul></div>
+  <label class="toggle"><input type="checkbox" checked><span>Mit Punkten spielen</span></label>
+  <label class="toggle"><input type="checkbox"><span>Imposter sieht die Kategorie</span></label>
+  <div class="setup-actions lobby-actions"><button class="primary">Starten</button></div>
+</section></main></div></figure>
+
+<figure><figcaption>2. Handy des Imposters, wenn er enttarnt ist</figcaption>
+<div class="phone"><main class="app"><section class="screen">
+  <header class="topbar"><button class="ghost small">Verlassen</button><span class="meta">Raum 4827, 4 Spieler</span></header>
+  <div class="round"><div class="round-main"><span>Runde</span><span>4</span></div><div class="starter"><span class="label">Beginnt</span><strong>Mia</strong></div></div>
+  <div class="panel solution"><div class="crew" data-crew="4:2"></div><span class="card-label">Imposter erwischt</span><span class="card-word" style="font-size:48px">Du</span></div>
+  <div class="field"><span class="label">Welches Wort war es? Gibt 1 Punkt.</span><input class="input input-name" value="Schildkrötte"></div>
+  <button class="primary">Raten</button>
+</section></main></div></figure>
+
+<figure><figcaption>3. Handy des Hosts, nur wenn der Tipp nicht genau passt</figcaption>
+<div class="phone"><main class="app"><section class="screen">
+  <header class="topbar"><button class="ghost small">Raum schließen</button><span class="meta">Raum 4827, 4 Spieler</span></header>
+  <div class="round"><div class="round-main"><span>Runde</span><span>4</span></div><div class="starter"><span class="label">Beginnt</span><strong>Mia</strong></div></div>
+  <div class="panel solution"><span class="card-label">Tom tippt auf</span><span class="card-word quote">Schildkrötte</span>
+    <div class="word-group"><span class="card-label">Das Wort war</span><span class="card-word" style="font-size:44px">Schildkröte</span></div></div>
+  <p class="lobby-status">Zählt der Tipp?</p>
+  <div class="actions"><button class="ghost">Zählt nicht</button><button class="primary">Zählt</button></div>
+</section></main></div></figure>
+
+<figure><figcaption>4. Ende der Runde auf allen Handys: Wort und Punktestand</figcaption>
+<div class="phone"><main class="app"><section class="screen">
+  <header class="topbar"><button class="ghost small">Raum schließen</button><span class="meta">Raum 4827, 4 Spieler</span></header>
+  <div class="round"><div class="round-main"><span>Runde</span><span>4</span></div><div class="starter"><span class="label">Beginnt</span><strong>Mia</strong></div></div>
+  <div class="panel solution is-short"><span class="card-label">Tom war der Imposter</span><span class="card-word" style="font-size:48px">Schildkröte</span><span class="card-label">Wort erraten</span></div>
+  <ul class="players scores" data-players="Lena:5:+1,Max:4:+1,Tom:2:+1,Mia:0"></ul>
+  <div class="actions"><button class="ghost">Zur Lobby</button><button class="primary">Nächste Runde</button></div>
+</section></main></div></figure>
+
+</div>
+<script type="module">
+import { createCrew } from "../../src/pixels.js";
+for (const el of document.querySelectorAll("[data-crew]")) el.replaceChildren(...createCrew(...el.dataset.crew.split(":").map(Number)));
+for (const list of document.querySelectorAll("[data-players]")) {
+  for (const entry of list.dataset.players.split(",")) {
+    const [name, points, extra] = entry.split(":");
+    const row = document.createElement("li");
+    const span = (className, text) => Object.assign(document.createElement("span"), { className, textContent: text });
+    row.append(...createCrew(1, 0), span("player-name", name));
+    if (extra?.startsWith("+")) row.append(span("gain", extra));
+    else if (extra) row.append(span("player-tag", extra));
+    row.append(span("points", points));
+    list.append(row);
+  }
+}
+</script>
+</body>
+</html>

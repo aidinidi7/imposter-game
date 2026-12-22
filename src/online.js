@@ -1,5 +1,6 @@
 // Steuert den Online-Modus: verbindet Firebase (sync.js), Raum-Logik (room.js) und Screens.
-import { createRound, MIN_PLAYERS, roleFor } from "./game.js";
+import { createRound, MIN_PLAYERS, roleFor, turnFor } from "./game.js";
+import { isRightGuess, MAX_GUESS_LENGTH, rankPlayers, roundGains } from "./points.js";
 import { buildRoomUrl, isOnlineCode } from "./invite.js";
 import {
   ballotId, createRoster, nextGame, normalizeName, playerList, resultFor, roundSettings, tallyVotes,
@@ -40,6 +41,12 @@ const HOST_ACTIONS = {
     { id: "keepPlaying", label: "Weiterspielen", primary: true },
   ],
   imposter: [{ id: "showWord", label: "Wort zeigen", primary: true, wide: true }],
+  // Nur mit Punkten: Der erwischte Imposter darf erst noch raten.
+  guessing: [{ id: "showWord", label: "Ohne Tipp weiter", wide: true }],
+  judging: [
+    { id: "rejectGuess", label: "Zählt nicht" },
+    { id: "acceptGuess", label: "Zählt", primary: true },
+  ],
   word: [
     { id: "toLobby", label: "Zur Lobby" },
     { id: "start", label: "Nächste Runde", primary: true },
@@ -88,6 +95,7 @@ export function createOnline({
     onAction: handleAction,
     onSelectVote: selectVote,
     onLockVote: lockVote,
+    onGuess: submitGuess,
   });
 
   /** Firebase wird erst hier geladen, also nur, wenn jemand wirklich online spielt. */
@@ -152,7 +160,7 @@ export function createOnline({
     const current = {
       sync, code, room: null, settings: null, connected: true, problem: null, screen: null, stop: null,
       // Abstimmung: eigene Auswahl (nur auf diesem Handy), wer eingeloggt ist, Stimmen nach dem Auszaehlen.
-      ballotKey: null, stopBallot: null, choice: null, lockedUids: [], tally: null,
+      ballotKey: null, stopBallot: null, choice: null, lockedUids: [], votes: null, tally: null,
       // castBallot: fuer welche Abstimmung dieses Handy eine Stimme abgeschickt hat.
       castBallot: null, voteTooLate: false,
     };
@@ -201,13 +209,17 @@ export function createOnline({
   /** Verfolgt waehrend der Abstimmung, wer eingeloggt ist, und nach dem Auszaehlen die Stimmen. */
   function followBallot() {
     const current = session;
-    const { sync, code, room: { game } } = current;
+    const { sync, code, room: { game, settings } } = current;
     const ballot = ballotId(game);
-    const key = game.phase === "voting" || game.phase === "counted" ? `${game.phase}:${ballot}` : null;
+    // Fuer die Punkte braucht der Host die Stimmen auch noch, wenn der Imposter schon feststeht.
+    const needsVotes = game.phase === "counted" || (game.phase === "imposter" && settings.withPoints);
+    const key = game.phase === "voting" ? `voting:${ballot}` : needsVotes ? `votes:${ballot}` : null;
     if (key === current.ballotKey) return;
 
     current.stopBallot?.();
-    Object.assign(current, { ballotKey: key, stopBallot: null, lockedUids: [], tally: null, voteTooLate: false });
+    Object.assign(current, {
+      ballotKey: key, stopBallot: null, lockedUids: [], votes: null, tally: null, voteTooLate: false,
+    });
     const receive = (changes) => {
       if (session !== current || current.ballotKey !== key) return;
       Object.assign(current, changes);
@@ -218,6 +230,7 @@ export function createOnline({
       current.stopBallot = sync.watchLocked(code, ballot, (lockedUids) => receive({ lockedUids }));
     } else if (key) {
       current.stopBallot = sync.watchVotes(code, ballot, (votes) => receive({
+        votes,
         tally: tallyVotes(votes),
         voteTooLate: current.castBallot === ballot && !votes?.[sync.uid],
       }));
@@ -243,6 +256,45 @@ export function createOnline({
     });
   }
 
+  function submitGuess(input) {
+    const current = session;
+    const { sync, code, room: { game } } = current;
+    const text = normalizeName(input).slice(0, MAX_GUESS_LENGTH);
+    if (game.phase !== "imposter" || !text) return;
+    current.problem = null;
+    sync.submitGuess(code, { round: game.round, text }).catch((error) => {
+      if (session !== current || current.room.game.phase !== "imposter") return;
+      current.problem = errorText(error);
+      render();
+    });
+  }
+
+  /** Alles, was sich aus dem Raum fuer die laufende Runde ergibt. Auf jedem Handy gleich. */
+  function solveRound() {
+    const { code, room } = session;
+    const { game, guess, settings } = room;
+    const round = createRound(roundSettings(code, room, wordlistVersion), wordPool(settings.categories));
+    const imposterUid = uidByNumber(game.roster, round.imposter);
+    const result = resultFor(game.outcome, imposterUid);
+    const canGuess = Boolean(settings.withPoints) && result === "caught";
+    const text = canGuess && guess?.round === game.round ? guess.text : null;
+    return {
+      round, imposterUid, result, canGuess,
+      guess: text && { text, isRight: isRightGuess(text, round.word) },
+    };
+  }
+
+  /** Welche Knoepfe der Host gerade bekommt, siehe HOST_ACTIONS. */
+  function actionKey({ result, canGuess, guess }) {
+    const { room: { game, settings }, tally } = session;
+    if (game.phase === "counted") return tally && (tally.winner ? "chosen" : "tie");
+    if (game.phase !== "imposter" || !settings.withPoints || !result) return game.phase;
+    if (!tally) return null; // Ohne die Stimmen gaebe es falsche Punkte.
+    if (!canGuess) return "imposter";
+    if (!guess) return "guessing";
+    return guess.isRight ? "imposter" : "judging";
+  }
+
   /** Teilnehmer dieser Runde, die schon eingeloggt sind. */
   function lockedCount({ room, lockedUids }) {
     return lockedUids.filter((uid) => room.game.roster[uid]).length;
@@ -262,11 +314,12 @@ export function createOnline({
     const { sync, code, room, connected } = session;
     const isHost = room.hostUid === sync.uid;
     const settings = isHost ? session.settings : room.settings;
-    const players = playerList(room.players).map((player) => ({
+    const joined = playerList(room.players).map((player) => ({
       ...player,
       isHost: player.uid === room.hostUid,
       isMe: player.uid === sync.uid,
     }));
+    const players = settings.withPoints ? rankPlayers(joined, room.game.scores) : joined;
     const blocker = lobbyBlocker({ isHost, connected, players, settings });
     view.showLobby({
       code,
@@ -289,16 +342,15 @@ export function createOnline({
     const nameOf = (uid) => (uid === sync.uid ? "Du" : game.roster[uid].name);
     const byNumber = Object.keys(game.roster).sort((a, b) => game.roster[a].number - game.roster[b].number);
 
-    const values = roundSettings(code, room, wordlistVersion);
-    const round = createRound(values, wordPool(settings.categories));
-    const imposterUid = uidByNumber(game.roster, round.imposter);
-    const isCounted = game.phase === "counted";
-    const actionKey = !isCounted ? game.phase : tally && (tally.winner ? "chosen" : "tie");
+    const solved = solveRound();
+    const { round, imposterUid, result, canGuess, guess } = solved;
+    const showsPoints = Boolean(settings.withPoints) && game.phase === "word";
+    const gains = game.gains ?? {};
     const waiting = playerList(room.players).filter(({ uid, online }) => online && !game.roster[uid]).length;
     const hostName = room.players[room.hostUid]?.name ?? "den Host";
 
     view.showRound({
-      key: [code, game.round, game.attempt, game.phase, Boolean(me), isCounted && Boolean(tally)].join("_"),
+      key: [code, game.round, game.attempt, game.phase, Boolean(me), Boolean(tally), Boolean(guess)].join("_"),
       code,
       round: game.round,
       phase: game.phase,
@@ -306,7 +358,8 @@ export function createOnline({
       connected,
       isPlaying: Boolean(me),
       starterName: nameOf(uidByNumber(game.roster, round.starter)),
-      playerCount: values.playerCount,
+      turn: me && game.phase === "card" ? turnText(round.order, me.number, game.roster) : null,
+      playerCount: byNumber.length,
       waiting,
       role: me && game.phase === "card" ? roleFor(round, me.number, settings) : null,
       candidates: byNumber.filter((uid) => uid !== sync.uid).map((uid) => ({ uid, name: game.roster[uid].name })),
@@ -321,26 +374,46 @@ export function createOnline({
           .map((uid) => ({ name: nameOf(uid), count: tally.counts[uid] })),
       },
       solution: {
-        playerCount: values.playerCount,
+        playerCount: byNumber.length,
         imposterNumber: round.imposter,
         imposterName: nameOf(imposterUid),
-        result: resultFor(game.outcome, imposterUid),
+        isMe: imposterUid === sync.uid,
+        result,
+        guess: guess && game.phase === "imposter" ? { ...guess, isJudge: isHost } : null,
+        isGuessed: canGuess && Boolean(gains[imposterUid]),
         word: round.word,
         // In der Aufloesung nur zeigen, wenn Hilfswoerter in dieser Runde an waren.
         helpWord: settings.showHelpWordToImposter ? round.helpWord : null,
       },
-      actions: isHost ? HOST_ACTIONS[actionKey] ?? [] : [],
-      status: !connected ? DISCONNECTED : session.problem ?? roundStatus({ isHost, hostName, imposterUid }),
+      isGuessing: canGuess && !guess && game.phase === "imposter" && imposterUid === sync.uid,
+      scores: showsPoints
+        ? rankPlayers(byNumber.map((uid) => ({ uid, name: nameOf(uid), gain: gains[uid] ?? 0 })), game.scores)
+        : null,
+      actions: isHost ? HOST_ACTIONS[actionKey(solved)] ?? [] : [],
+      status: !connected ? DISCONNECTED : session.problem ?? roundStatus({ isHost, hostName, ...solved }),
     });
   }
 
-  function roundStatus({ isHost, hostName, imposterUid }) {
+  function turnText(order, myNumber, roster) {
+    const { position, previous, next } = turnFor(order, myNumber);
+    const nameOf = (number) => roster[uidByNumber(roster, number)].name;
+    return previous === null
+      ? `Nach dir kommt ${nameOf(next)}.`
+      : `Du bist als ${position}. dran, nach ${nameOf(previous)}.`;
+  }
+
+  function roundStatus({ isHost, hostName, imposterUid, result, canGuess, guess }) {
     const { phase, attempt, roster, outcome } = session.room.game;
     if (phase === "counted" && session.voteTooLate) return VOTE_TOO_LATE;
     if (phase === "voting") return `${lockedCount(session)} von ${Object.keys(roster).length} eingeloggt`;
+    if (phase === "imposter" && canGuess) {
+      if (guess?.isRight) return "Treffer!";
+      if (guess) return isHost ? "Zählt der Tipp?" : `${hostName} entscheidet, ob das zählt.`;
+      return imposterUid === session.sync.uid ? null : `${roster[imposterUid].name} darf jetzt raten.`;
+    }
     if (phase === "imposter") {
       // Bei einer falschen Wahl ist die Runde vorbei, dann gibt es nichts mehr zu raten.
-      if (resultFor(outcome, imposterUid) !== "escaped") return "Der Imposter darf jetzt noch das Wort raten.";
+      if (result !== "escaped") return "Der Imposter darf jetzt noch das Wort raten.";
       return outcome === session.sync.uid ? "Ihr habt dich gewählt." : `Ihr habt ${roster[outcome].name} gewählt.`;
     }
     if (phase === "card" && attempt > 1) return "Gleichstand, redet weiter.";
@@ -352,7 +425,22 @@ export function createOnline({
     if (id === "start") startRound();
     else if (id === "count") countVotes();
     else if (id === "resolve") act("resolve", { outcome: session.tally?.winner });
+    else if (id === "showWord") showWord();
+    else if (id === "acceptGuess") showWord(true);
+    else if (id === "rejectGuess") showWord(false);
     else act(id);
+  }
+
+  /** counts: Entscheidung des Hosts. Ohne sie zaehlt nur ein genauer Treffer. */
+  function showWord(counts) {
+    const { room: { game, settings }, votes } = session;
+    if (!settings.withPoints) {
+      act("showWord");
+      return;
+    }
+    const { imposterUid, guess } = solveRound();
+    const isGuessed = Boolean(guess) && (counts ?? guess.isRight);
+    act("showWord", { gains: roundGains({ outcome: game.outcome, imposterUid, votes, isGuessed }) });
   }
 
   async function countVotes() {

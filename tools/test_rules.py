@@ -100,6 +100,7 @@ def find_free_code(user):
 def run(checks, code, host, a, b, late, stranger):
     room = f"rooms/{code}"
     settings = {"categories": "essen.orte", "showHintToImposter": False, "showHelpWordToImposter": True}
+    with_points = {**settings, "withPoints": True}
     roster = {u.uid: {"number": i, "name": n} for i, (u, n) in enumerate([(host, "Host"), (a, "A"), (b, "B")], 1)}
 
     def new_room(owner):
@@ -123,6 +124,9 @@ def run(checks, code, host, a, b, late, stranger):
             f"locked/{code}/{ballot}/{user.uid}": True,
         })
 
+    def guess(user, text="Pizza", round_number=1):
+        return user.put(f"{room}/guess", {"round": round_number, "text": text})
+
     checks.denied("Beitreten, bevor es den Raum gibt", a.put(f"{room}/players/{a.uid}", player("A")))
     checks.allowed("Host legt Raum an", host.patch(new_room(host)))
     checks.denied("Lesen ohne Anmeldung", request("GET", f"{DATABASE_URL}/{room}.json"))
@@ -142,6 +146,9 @@ def run(checks, code, host, a, b, late, stranger):
     checks.denied("A aendert die Phase", a.put(f"{room}/game/phase", "card"))
     checks.denied("A aendert Einstellungen", a.put(f"{room}/settings", settings))
     checks.allowed("Host aendert Einstellungen in der Lobby", host.put(f"{room}/settings", settings))
+    checks.denied("Punkte-Schalter ist kein Ja oder Nein", host.put(f"{room}/settings", {**settings, "withPoints": 1}))
+    checks.allowed("Host schaltet Punkte ein", host.put(f"{room}/settings", with_points))
+    checks.denied("A gibt sich selbst Punkte", a.put(f"{room}/game/scores", {a.uid: 5}))
     checks.denied("Host schreibt unbekanntes Feld", host.put(f"{room}/extra", "x"))
     checks.denied("Host setzt unbekannte Phase", host.put(f"{room}/game/phase", "quatsch"))
 
@@ -161,6 +168,7 @@ def run(checks, code, host, a, b, late, stranger):
     checks.denied("Nachzuegler stimmt ab", vote(late, a))
     checks.denied("Stimmen vor dem Auszaehlen lesen", b.get(f"votes/{code}/1_1"))
     checks.denied("Auch der Host sieht sie nicht vorher", host.get(f"votes/{code}/1_1"))
+    checks.denied("Raten waehrend der Abstimmung", guess(a))
     checks.allowed("Zaehler der Eingeloggten lesen", b.get(f"locked/{code}/1_1"))
 
     checks.allowed("Host zaehlt aus", set_game("counted"))
@@ -174,6 +182,19 @@ def run(checks, code, host, a, b, late, stranger):
     checks.allowed("Host zaehlt wieder aus", set_game("counted", attempt=2))
     checks.denied("Aufloesen mit unbekannter Person", set_game("imposter", attempt=2, outcome="niemand"))
     checks.allowed("Host loest auf", set_game("imposter", attempt=2, outcome=a.uid))
+
+    checks.denied("Jemand anderes raet", guess(b))
+    checks.denied("Leerer Tipp", guess(a, ""))
+    checks.denied("Tipp mit 41 Zeichen", guess(a, "x" * 41))
+    checks.denied("Tipp fuer eine andere Runde", guess(a, round_number=2))
+    checks.allowed("Der Gewaehlte raet", guess(a))
+    checks.denied("Zweiter Tipp in derselben Runde", guess(a, "Pasta"))
+    checks.denied("Punkte fuer jemanden ausserhalb der Runde",
+                  set_game("word", attempt=2, outcome=a.uid, gains={late.uid: 1}))
+    checks.denied("Drei Punkte in einer Runde", set_game("word", attempt=2, outcome=a.uid, gains={a.uid: 3}))
+    checks.allowed("Host zeigt Wort und Punkte",
+                   set_game("word", attempt=2, outcome=a.uid, gains={a.uid: 1, b.uid: 1}, scores={a.uid: 1, b.uid: 4}))
+    checks.denied("Raten, wenn das Wort schon da ist", guess(a, "Pizza"))
 
     checks.allowed("Host entfernt den Nachzuegler", host.put(f"{room}/players/{late.uid}", None))
     checks.denied("Entfernter meldet sich als offline", late.put(f"{room}/players/{late.uid}/online", False))

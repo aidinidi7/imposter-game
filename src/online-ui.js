@@ -6,6 +6,7 @@ import { MAX_PLAYERS } from "./game.js";
 import { slideIn } from "./motion.js";
 import { createCrew, createOfflineIcon } from "./pixels.js";
 import { showScreen } from "./screens.js";
+import { renderScores } from "./scores-ui.js";
 import { createVoting, renderTally } from "./voting-ui.js";
 
 const $ = (id) => document.getElementById(id);
@@ -18,7 +19,7 @@ const RESULT_LABELS = { caught: "Imposter erwischt", escaped: "Imposter gewinnt"
 
 export function createOnlineUi({
   categories, onHost, onJoin, onOffline, onGuide, onBack, onSubmitJoin,
-  onLeave, onShare, onRemove, onSettings, onStart, onAction, onSelectVote, onLockVote,
+  onLeave, onShare, onRemove, onSettings, onStart, onAction, onSelectVote, onLockVote, onGuess,
 }) {
   const el = {
     notice: $("home-notice"),
@@ -36,6 +37,7 @@ export function createOnlineUi({
     count: $("lobby-count"),
     players: $("lobby-players"),
     settings: $("lobby-settings"),
+    points: $("lobby-points"),
     hint: $("lobby-hint"),
     helpWord: $("lobby-helpword"),
     status: $("lobby-status"),
@@ -44,6 +46,7 @@ export function createOnlineUi({
     room: $("online-room"),
     round: $("online-round"),
     starter: $("online-starter"),
+    turn: $("online-turn"),
     card: $("online-card"),
     waiting: $("online-waiting"),
     voting: $("online-voting"),
@@ -52,7 +55,16 @@ export function createOnlineUi({
     result: $("online-result"),
     crew: $("online-crew"),
     imposter: $("online-imposter"),
+    guessGroup: $("online-guess-group"),
+    guessLabel: $("online-guess-label"),
+    guess: $("online-guess"),
+    verdict: $("online-verdict"),
+    guessForm: $("guess-form"),
+    guessInput: $("guess-input"),
+    guessButton: $("btn-guess"),
+    scores: $("online-scores"),
     wordGroup: $("online-word-group"),
+    wordLabel: $("online-word-label"),
     word: $("online-word"),
     solutionHelpWord: $("online-helpword"),
     roundStatus: $("online-status"),
@@ -91,6 +103,7 @@ export function createOnlineUi({
       categories: picker.get(),
       showHintToImposter: el.hint.checked,
       showHelpWordToImposter: el.helpWord.checked,
+      withPoints: el.points.checked,
     });
   }
 
@@ -110,6 +123,7 @@ export function createOnlineUi({
   el.leave.addEventListener("click", onLeave);
   el.roundLeave.addEventListener("click", onLeave);
   el.start.addEventListener("click", onStart);
+  el.points.addEventListener("change", reportSettings);
   el.hint.addEventListener("change", reportSettings);
   el.helpWord.addEventListener("change", reportSettings);
 
@@ -118,12 +132,17 @@ export function createOnlineUi({
     onSubmitJoin({ code: el.joinCode.value.trim(), name: el.joinName.value });
   });
 
+  el.guessForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    onGuess(el.guessInput.value);
+  });
+
   function setText(target, text) {
     target.textContent = text ?? "";
     target.hidden = !text;
   }
 
-  function createPlayerRow({ uid, name, online, isHost, isMe }, canRemove) {
+  function createPlayerRow({ uid, name, online, isHost, isMe, points }, canRemove) {
     const row = document.createElement("li");
     row.classList.toggle("is-offline", !online);
 
@@ -136,6 +155,13 @@ export function createOnlineUi({
     tag.textContent = [isMe && "du", isHost && "Host", !online && "offline"].filter(Boolean).join(", ");
 
     row.append(...createCrew(1, 0), label, tag);
+    if (points !== undefined) {
+      const pointsEl = document.createElement("strong");
+      pointsEl.className = "points";
+      pointsEl.textContent = points;
+      pointsEl.setAttribute("aria-label", `${points} ${points === 1 ? "Punkt" : "Punkte"}`);
+      row.append(pointsEl);
+    }
     if (canRemove && !isMe) {
       const remove = document.createElement("button");
       remove.type = "button";
@@ -169,11 +195,37 @@ export function createOnlineUi({
     return button;
   }
 
-  function buildRound({ round, starterName, phase, isPlaying, role, candidates, tally, solution, actions }) {
+  /** Mit Punktestand oder Tipp wird es eng, dann fallen die Gesichter und der grosse Name weg. */
+  function renderSolution({ imposterName, isMe, result, guess, isGuessed, word }, { phase, withScores }) {
+    const isShort = withScores || Boolean(guess);
+    el.crew.hidden = isShort;
+    el.imposter.hidden = isShort;
+    setWord(el.imposter, imposterName);
+    const headline = isMe ? "Du warst der Imposter" : `${imposterName} war der Imposter`;
+    setText(el.result, guess ? null : withScores ? headline : RESULT_LABELS[result] ?? "Imposter");
+
+    el.guessGroup.hidden = !guess;
+    if (guess) {
+      el.guessLabel.textContent = isMe ? "Du tippst auf" : `${imposterName} tippt auf`;
+      setWord(el.guess, guess.text);
+    }
+
+    // Der Host entscheidet ueber Tippfehler und sieht dafuer das Wort schon vorher.
+    const showsWord = phase === "word" || Boolean(guess && guess.isJudge && !guess.isRight);
+    el.wordGroup.hidden = !showsWord;
+    el.wordLabel.hidden = withScores;
+    setWord(el.word, showsWord ? word : "");
+    setText(el.verdict, withScores ? (isGuessed ? "Wort erraten" : RESULT_LABELS[result]) : null);
+  }
+
+  function buildRound({
+    round, starterName, turn, phase, isPlaying, role, candidates, tally, solution, isGuessing, scores, actions,
+  }) {
     el.round.textContent = round;
     if (shownRound !== null && shownRound !== round) slideIn(el.round);
     shownRound = round;
     el.starter.textContent = starterName;
+    setText(el.turn, turn);
 
     const isSolved = phase === "imposter" || phase === "word";
     el.waiting.hidden = isPlaying;
@@ -181,7 +233,9 @@ export function createOnlineUi({
     el.voting.hidden = !isPlaying || phase !== "voting";
     el.tally.hidden = !isPlaying || phase !== "counted";
     el.solution.hidden = !isPlaying || !isSolved;
-    el.wordGroup.hidden = phase !== "word";
+    if (isGuessing && el.guessForm.hidden) el.guessInput.value = "";
+    el.guessForm.hidden = !isGuessing;
+    renderScores(el.scores, isPlaying ? scores : null);
     if (role) card.show(role);
     else card.hide();
     if (phase === "voting") voting.build(candidates);
@@ -191,9 +245,7 @@ export function createOnlineUi({
       if (!el.crew.childElementCount || phase === "imposter") {
         el.crew.replaceChildren(...createCrew(solution.playerCount, solution.imposterNumber));
       }
-      el.result.textContent = RESULT_LABELS[solution.result] ?? "Imposter";
-      setWord(el.imposter, solution.imposterName);
-      setWord(el.word, phase === "word" ? solution.word : "");
+      renderSolution(solution, { phase, withScores: Boolean(scores) });
       renderHelpWord(el.solutionHelpWord, phase === "word" ? solution.helpWord : null, "Hilfswort war");
     } else {
       el.crew.replaceChildren();
@@ -259,6 +311,7 @@ export function createOnlineUi({
       el.settings.hidden = !isHost;
       if (isHost && resetSettings) {
         picker.set(settings.categories);
+        el.points.checked = Boolean(settings.withPoints);
         el.hint.checked = settings.showHintToImposter;
         el.helpWord.checked = settings.showHelpWordToImposter;
       }
@@ -287,6 +340,7 @@ export function createOnlineUi({
       if (round.key !== shownKey) buildRound(round);
       shownKey = round.key;
       if (round.vote) voting.update({ ...round.vote, connected: round.connected });
+      el.guessButton.disabled = !round.connected;
       if (round.connected) delete el.actions.dataset.offline;
       else el.actions.dataset.offline = "true";
       updateActions();

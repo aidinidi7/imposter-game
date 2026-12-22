@@ -1,8 +1,9 @@
-import { buildWordPool, createRound } from "../src/game.js";
+import { buildWordPool, createRound, turnFor } from "../src/game.js";
 import {
   createRoster, nextGame, normalizeName, playerList, ballotId, resultFor, roundSettings,
   tallyVotes, uidByNumber, validateName,
 } from "../src/room.js";
+import { addGains, isRightGuess, rankPlayers, roundGains } from "../src/points.js";
 import { buildInviteUrl, buildRoomUrl, parseInvite, parseRoomLink } from "../src/invite.js";
 import { CATEGORIES } from "../src/words.js";
 import { equal, ok, report, test } from "./harness.js";
@@ -113,6 +114,65 @@ test("Online-Link und Offline-Einladung werden nicht verwechselt", () => {
   const { hash } = new URL(buildInviteUrl(OFFLINE_ROOM, PAGE));
   equal(parseRoomLink(hash), null);
   equal(parseInvite(hash), OFFLINE_ROOM);
+});
+
+test("Reihenfolge enthält alle genau einmal und beginnt beim Startspieler", () => {
+  const words = buildWordPool(CATEGORIES, ["tiere"]);
+  const orders = new Set();
+  for (let round = 1; round <= 50; round++) {
+    const settings = { roomCode: "4827-abc", playerCount: 5, round, version: 1, categories: ["tiere"] };
+    const { order, starter } = createRound(settings, words);
+    equal(order[0], starter);
+    equal([...order].sort(), [1, 2, 3, 4, 5]);
+    equal(createRound(settings, words).order, order);
+    orders.add(order.join());
+  }
+  ok(orders.size > 20);
+});
+
+test("erwischt: ein Punkt für jede richtige Stimme", () => {
+  const votes = { a: "b", c: "b", b: "a", d: "a" };
+  equal(roundGains({ outcome: "b", imposterUid: "b", votes, isGuessed: false }), { a: 1, c: 1 });
+  equal(roundGains({ outcome: "b", imposterUid: "b", votes, isGuessed: true }), { a: 1, b: 1, c: 1 });
+});
+test("Falscher gewählt: zwei Punkte für den Imposter, Raten zählt nicht", () => {
+  equal(roundGains({ outcome: "a", imposterUid: "b", votes: { c: "b", b: "a" }, isGuessed: true }), { b: 2 });
+});
+test("ohne klare Wahl keine Punkte", () => {
+  equal(roundGains({ outcome: undefined, imposterUid: "b", votes: { a: "b" }, isGuessed: true }), {});
+});
+test("Punkte werden addiert, das Original bleibt", () => {
+  const before = { a: 2 };
+  equal(addGains(before, { a: 1, b: 2 }), { a: 3, b: 2 });
+  equal(addGains(undefined, { a: 1 }), { a: 1 });
+  equal(before, { a: 2 });
+});
+test("Rangliste nach Punkten, sonst Beitrittsreihenfolge", () => {
+  const list = [{ uid: "a" }, { uid: "b" }, { uid: "c" }];
+  equal(rankPlayers(list, { c: 1 }).map((p) => [p.uid, p.points]), [["c", 1], ["a", 0], ["b", 0]]);
+  equal(rankPlayers(list, undefined).map((p) => p.uid), ["a", "b", "c"]);
+});
+test("Tipp: Schreibweise egal, Tippfehler nicht", () => {
+  for (const [guess, word] of [
+    ["schildkröte ", "Schildkröte"], ["Schildkroete", "Schildkröte"], ["coca cola", "Coca-Cola"],
+    ["beyonce", "Beyoncé"], ["Ben&Jerrys", "Ben & Jerry's"], ["apache207", "Apache 207"],
+  ]) equal([guess, isRightGuess(guess, word)], [guess, true]);
+  for (const guess of ["Schildkrötte", "Schild", "", "..."]) equal([guess, isRightGuess(guess, "Schildkröte")], [guess, false]);
+});
+test("Punktestand bleibt über Runden, Punkte der Runde nicht", () => {
+  const solved = { ...WORD, phase: "imposter" };
+  const shown = nextGame(solved, "showWord", { gains: { a: 1 } });
+  equal([shown.phase, shown.gains, shown.scores], ["word", { a: 1 }, { a: 1 }]);
+  const lobby = nextGame(shown, "toLobby");
+  const next = nextGame(lobby, "start", { roster: R3 });
+  equal([next.scores, "gains" in next], [{ a: 1 }, false]);
+  equal("scores" in nextGame(solved, "showWord"), false);
+});
+
+test("turnFor nennt den eigenen Platz und die Nachbarn", () => {
+  equal(turnFor([3, 1, 2], 3), { position: 1, previous: null, next: 1 });
+  equal(turnFor([3, 1, 2], 1), { position: 2, previous: 3, next: 2 });
+  equal(turnFor([3, 1, 2], 2), { position: 3, previous: 1, next: null });
 });
 
 report();

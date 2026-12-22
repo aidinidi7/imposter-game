@@ -71,7 +71,7 @@ function deckFor(settings, words) {
   return shuffle(words, createRng(hashString(`deck|${roomKey(settings)}`)));
 }
 
-/** Berechnet Wort, Imposter und Startspieler einer Runde. Auf jedem Geraet identisch. */
+/** Berechnet Wort, Imposter und Reihenfolge einer Runde. Auf jedem Geraet identisch. */
 export function createRound(settings, words) {
   const { round, playerCount } = settings;
   const deck = deckFor(settings, words);
@@ -81,7 +81,17 @@ export function createRound(settings, words) {
   // Startspieler komplett zufaellig, auch der Imposter kann anfangen. Waere er ausgeschlossen,
   // koennte man daraus schliessen, dass der Startspieler sicher unschuldig ist.
   const starter = randomInt(rand, playerCount) + 1;
-  return { round, word: entry.word, category: entry.category, helpWord: entry.helpWord, imposter, starter };
+  const others = Array.from({ length: playerCount }, (_, i) => i + 1).filter((n) => n !== starter);
+  const order = [starter, ...shuffle(others, rand)];
+  return {
+    round, word: entry.word, category: entry.category, helpWord: entry.helpWord, imposter, starter, order,
+  };
+}
+
+/** Platz eines Spielers in der Reihenfolge (ab 1) und wer vor und nach ihm dran ist, sonst null. */
+export function turnFor(order, playerNumber) {
+  const index = order.indexOf(playerNumber);
+  return { position: index + 1, previous: order[index - 1] ?? null, next: order[index + 1] ?? null };
 }
 
 // Ohne leicht verwechselbare Zeichen wie 0/O, 1/I, 2/Z, 5/S, 8/B.
