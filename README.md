@@ -18,7 +18,7 @@ In der Lobby kann der Host "Mit Punkten spielen" einschalten:
 
 - 1 Punkt für jeden, der den Imposter richtig gewählt hat
 - 2 Punkte für den Imposter, wenn der Falsche gewählt wird
-- 1 Punkt für den erwischten Imposter, wenn er danach das Wort errät. Er tippt es auf seinem Handy ein, bei Tippfehlern entscheidet der Host.
+- 1 Punkt für den erwischten Imposter, wenn er danach das Wort errät. Er tippt es auf seinem Handy ein (bei Tippfehlern entscheidet der Host), oder er sagt es laut und tippt auf "Hab's laut gesagt". Dann tippt der Host auf "Richtig" oder "Falsch".
 
 ### Ohne Internet
 

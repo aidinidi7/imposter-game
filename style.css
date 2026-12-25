@@ -341,8 +341,27 @@ button:disabled { cursor: default; opacity: 0.8; }
 
 /* Raten: Der erwischte Imposter tippt das Wort */
 .guess-form { display: flex; flex-direction: column; gap: 10px; }
-.guess-form .input-row { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-.guess-form .primary:disabled { background: var(--key); color: var(--muted); }
+.guess-title { font-size: 22px; font-weight: 800; line-height: 1.15; }
+.guess-field { position: relative; margin-bottom: 8px; }
+.guess-field .input { min-height: 64px; padding-right: 84px; border: 3px solid var(--lcd); }
+.guess-field .input:focus-visible { outline: 0; border-color: var(--text); }
+.guess-field .input::placeholder { opacity: 1; }
+/* Enter-Pfeil im Feld */
+#btn-guess {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  bottom: 8px;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-radius: 8px 8px 18px 8px;
+}
+#btn-guess:active { background: var(--accent-edge); }
+#btn-guess:disabled { background: var(--key); color: var(--muted); }
+#btn-guess svg { width: 28px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 /* Mit Formular oder Punktestand darunter gibt die Anzeige Platz ab. */
 #screen-round:has(#guess-form:not([hidden]), #online-scores:not([hidden])) .panel { min-height: 0; padding-block: 10px; }
 #screen-round:has(#online-scores:not([hidden])) .word-group { margin-top: 0; }
@@ -530,7 +549,8 @@ button:disabled { cursor: default; opacity: 0.8; }
   .vote-list .chip { min-height: 46px; padding-block: 4px; line-height: 1.15; }
   .solution .card-helpword { margin-top: 2px; gap: 0; }
   .solution .card-helpword strong { font-size: 28px; }
-  .guess-form .input-row { grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+  .guess-field { margin-bottom: 0; }
+  .guess-field .input { min-height: 56px; }
   .scores { gap: 4px; }
   .scores li { min-height: 34px; padding-block: 2px; }
 }

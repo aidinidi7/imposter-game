@@ -19,7 +19,7 @@ const RESULT_LABELS = { caught: "Imposter erwischt", escaped: "Imposter gewinnt"
 
 export function createOnlineUi({
   categories, onHost, onJoin, onOffline, onGuide, onBack, onSubmitJoin,
-  onLeave, onShare, onRemove, onSettings, onStart, onAction, onSelectVote, onLockVote, onGuess,
+  onLeave, onShare, onRemove, onSettings, onStart, onAction, onSelectVote, onLockVote, onGuess, onSpokenGuess,
 }) {
   const el = {
     notice: $("home-notice"),
@@ -64,6 +64,7 @@ export function createOnlineUi({
     guessForm: $("guess-form"),
     guessInput: $("guess-input"),
     guessButton: $("btn-guess"),
+    spokenButton: $("btn-guess-spoken"),
     scores: $("online-scores"),
     wordGroup: $("online-word-group"),
     wordLabel: $("online-word-label"),
@@ -137,8 +138,10 @@ export function createOnlineUi({
 
   el.guessForm.addEventListener("submit", (event) => {
     event.preventDefault();
-    onGuess(el.guessInput.value);
+    if (el.guessInput.value.trim()) onGuess(el.guessInput.value);
+    else el.guessInput.focus();
   });
+  el.spokenButton.addEventListener("click", onSpokenGuess);
 
   function setText(target, text) {
     target.textContent = text ?? "";
@@ -200,8 +203,10 @@ export function createOnlineUi({
 
   /** Mit Punktestand oder Tipp wird es eng, dann fallen die Gesichter und der grosse Name weg. */
   function renderSolution({ imposterName, isMe, result, guess, isGuessed, word }, { phase, withScores }) {
+    // Der Host entscheidet ueber Tippfehler und laut Gesagtes und sieht dafuer das Wort schon vorher.
+    const showsWord = phase === "word" || Boolean(guess && guess.isJudge && !guess.isRight);
     const isShort = withScores || Boolean(guess);
-    el.crew.hidden = isShort;
+    el.crew.hidden = isShort && !(guess?.isSpoken && !showsWord);
     el.imposter.hidden = isShort;
     setWord(el.imposter, imposterName);
     const headline = isMe ? "Du warst der Imposter" : `${imposterName} war der Imposter`;
@@ -209,12 +214,13 @@ export function createOnlineUi({
 
     el.guessGroup.hidden = !guess;
     if (guess) {
-      el.guessLabel.textContent = isMe ? "Du tippst auf" : `${imposterName} tippt auf`;
+      const [mine, theirs] = guess.isSpoken ? ["Du hast", "hat"] : ["Du tippst", "tippt"];
+      const verb = isMe ? mine : `${imposterName} ${theirs}`;
+      el.guessLabel.textContent = `${verb} ${guess.isSpoken ? "es laut gesagt" : "auf"}`;
+      el.guess.hidden = guess.isSpoken;
       setWord(el.guess, guess.text);
     }
 
-    // Der Host entscheidet ueber Tippfehler und sieht dafuer das Wort schon vorher.
-    const showsWord = phase === "word" || Boolean(guess && guess.isJudge && !guess.isRight);
     el.wordGroup.hidden = !showsWord;
     el.wordLabel.hidden = withScores;
     setWord(el.word, showsWord ? word : "");
@@ -347,6 +353,7 @@ export function createOnlineUi({
       shownKey = round.key;
       if (round.vote) voting.update({ ...round.vote, connected: round.connected });
       el.guessButton.disabled = !round.connected;
+      el.spokenButton.disabled = !round.connected;
       if (round.connected) delete el.actions.dataset.offline;
       else el.actions.dataset.offline = "true";
       updateActions();

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Entwurf: Eingabefeld beim Raten</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../style.css">
+<style>
+/* Nur der Rahmen dieser Seite. Alles in den Handys kommt aus der echten style.css. */
+html { overflow: auto !important; }
+body { background: #2b2b2d; }
+.phones { display: grid; grid-template-columns: repeat(2, 390px); gap: 28px; padding: 24px; }
+figure { margin: 0; width: 390px; }
+figcaption { min-height: 54px; margin-bottom: 8px; color: #f4f4f2; font-size: 20px; font-weight: 700; }
+figcaption small { display: block; font-size: 16px; font-weight: 400; }
+/* Unterer Teil des Handys, der obere bleibt gleich. */
+.phone { display: flex; flex-direction: column; gap: 14px; height: 500px; padding: 20px 20px 34px; border-radius: 0 0 40px 40px; background: var(--bg); }
+.phone .panel { flex: 1; min-height: 0; padding-block: 10px; }
+.phone .panel * { animation: none; }
+.guess-form > .ghost { margin-top: 8px; }
+.input-row { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+
+/* Vorschlaege */
+.title { margin: 0; font-size: 22px; font-weight: 800; line-height: 1.15; }
+.title small { color: var(--muted); font-size: 16px; font-weight: 600; }
+.field-box { position: relative; }
+.field-box .input { min-height: 64px; padding-right: 84px; }
+.field-box .input::placeholder { opacity: 1; }
+.framed .input { border: 3px solid var(--lcd); }
+.lcd .input { background: var(--lcd); border: 5px solid var(--surface); color: var(--lcd-ink); font: 400 30px/1 var(--font-pixel); }
+.lcd .input::placeholder { color: var(--lcd-ink); opacity: 0.75; }
+.enter { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 64px; height: 48px; border-radius: 8px 8px 18px 8px; background: var(--accent); color: var(--accent-ink); }
+.enter svg { width: 28px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+</style>
+</head>
+<body>
+<div class="phones" id="phones"></div>
+<script type="module">
+import { setWord } from "../../src/card.js";
+import { createCrew } from "../../src/pixels.js";
+
+const enter = `<button type="button" class="enter" aria-label="Raten">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v6a3 3 0 0 1-3 3H5M10 9l-5 5 5 5"/></svg></button>`;
+const input = (placeholder) => `<input class="input input-name" placeholder="${placeholder}">`;
+const raten = '<button type="button" class="primary">Raten</button>';
+const title = '<p class="title">Welches Wort war es? <small>1 Punkt</small></p>';
+const variants = [
+  { title: "Vorher", note: "leeres dunkles Feld, leicht zu übersehen",
+    form: `<label class="label">Welches Wort war es? Gibt 1 Punkt.</label><div class="input-row">${input("")}${raten}</div>` },
+  { title: "A: Pfeil im Feld", note: "so ist es eingebaut, ohne „1 Punkt“",
+    form: `${title}<div class="field-box framed">${input("Wort eintippen")}${enter}</div>` },
+  { title: "B: Rahmen und großer Knopf", note: "Text im Feld, „Raten“ bleibt darunter",
+    form: `${title}<div class="input-row framed">${input("Wort eintippen")}${raten}</div>` },
+  { title: "C: Feld wie das Display", note: "hell mit Pixelschrift, Enter-Pfeil rechts",
+    form: `${title}<div class="field-box lcd">${input("Wort eintippen")}${enter}</div>` },
+];
+
+await Promise.all(["400 20px Gabarito", "700 20px Gabarito", "900 20px Gabarito", '400 20px "Jersey 15"']
+  .map((font) => document.fonts.load(font)));
+for (const v of variants) {
+  const figure = document.createElement("figure");
+  figure.innerHTML = `<figcaption>${v.title}<small>${v.note}</small></figcaption>
+<div class="phone">
+  <div class="panel solution"><div class="crew"></div><span class="card-label">Imposter erwischt</span><span class="card-word"></span></div>
+  <form class="guess-form">${v.form}<button type="button" class="ghost">Hab's laut gesagt</button></form>
+</div>`;
+  document.getElementById("phones").append(figure);
+  figure.querySelector(".crew").replaceChildren(...createCrew(4, 2));
+  setWord(figure.querySelector(".card-word"), "Du");
+}
+</script>
+</body>
+</html>

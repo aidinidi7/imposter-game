@@ -2,6 +2,9 @@
 
 export const MAX_GUESS_LENGTH = 40;
 
+/** Steht statt eines Worts als Tipp im Raum, wenn der Imposter es laut gesagt hat. */
+export const SPOKEN_GUESS = "laut gesagt";
+
 const POINTS = { rightVote: 1, rightGuess: 1, escaped: 2 };
 const UMLAUTS = { ä: "ae", ö: "oe", ü: "ue", ß: "ss" };
 
@@ -16,6 +19,11 @@ function simplify(text) {
 /** Genauer Treffer. Bei allem anderen, auch bei Tippfehlern, entscheidet der Host. */
 export function isRightGuess(guess, word) {
   return simplify(guess) === simplify(word);
+}
+
+/** Tipp aus dem Raum. Ob ein laut gesagter stimmt, weiss nur der Host. */
+export function readGuess(text, word) {
+  return { text, isRight: isRightGuess(text, word), isSpoken: text === SPOKEN_GUESS };
 }
 
 /**

@@ -3,7 +3,7 @@ import {
   createRoster, nextGame, normalizeName, playerList, ballotId, resultFor, roundSettings,
   tallyVotes, uidByNumber, validateName,
 } from "../src/room.js";
-import { addGains, isRightGuess, rankPlayers, roundGains } from "../src/points.js";
+import { addGains, isRightGuess, rankPlayers, readGuess, roundGains, SPOKEN_GUESS } from "../src/points.js";
 import { buildInviteUrl, buildRoomUrl, parseInvite, parseRoomLink } from "../src/invite.js";
 import { CATEGORIES } from "../src/words.js";
 import { equal, ok, report, test } from "./harness.js";
@@ -166,6 +166,13 @@ test("Tipp: Schreibweise egal, Tippfehler nicht", () => {
     ["beyonce", "Beyoncé"], ["Ben&Jerrys", "Ben & Jerry's"], ["apache207", "Apache 207"],
   ]) equal([guess, isRightGuess(guess, word)], [guess, true]);
   for (const guess of ["Schildkrötte", "Schild", "", "..."]) equal([guess, isRightGuess(guess, "Schildkröte")], [guess, false]);
+});
+test("Laut gesagter Tipp: immer der Host entscheidet, er zählt nie von selbst", () => {
+  equal(readGuess(SPOKEN_GUESS, "Taco"), { text: SPOKEN_GUESS, isRight: false, isSpoken: true });
+  equal(readGuess("taco", "Taco"), { text: "taco", isRight: true, isSpoken: false });
+  equal(readGuess("Tako", "Taco"), { text: "Tako", isRight: false, isSpoken: false });
+  const words = CATEGORIES.flatMap(({ words }) => words);
+  equal(words.filter((word) => isRightGuess(SPOKEN_GUESS, word)), []);
 });
 test("Punktestand bleibt über Runden, Punkte der Runde nicht", () => {
   const solved = { ...WORD, phase: "imposter" };

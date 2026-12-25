@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Entwurf: Laut raten</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../style.css">
+<style>
+/* Nur der Rahmen dieser Seite. Alles in den Handys kommt aus der echten style.css. */
+html { overflow: auto !important; }
+body { background: #2b2b2d; }
+.phones { display: grid; grid-template-columns: repeat(3, 390px); gap: 28px; padding: 24px; }
+figure { margin: 0; width: 390px; }
+figcaption { min-height: 58px; margin-bottom: 10px; color: #f4f4f2; font-size: 19px; font-weight: 700; }
+figcaption small { display: block; font-size: 16px; font-weight: 400; }
+.phone { height: 844px; overflow: hidden; border-radius: 40px; background: var(--bg); }
+/* Abstaende oben und unten wie auf einem iPhone mit der App auf dem Homescreen. */
+.phone .app { width: 390px; min-height: 844px; height: 844px; padding: 87px 20px 34px; }
+.screen:not([hidden]), .phone .panel * { animation: none; }
+/* Diese Regeln haengen in style.css an den IDs des Rundenscreens. */
+.is-tight .panel { min-height: 0; padding-block: 10px; }
+.with-scores .word-group { margin-top: 0; }
+.phone .topbar .ghost { flex: none; white-space: nowrap; }
+/* Vorschlag */
+.guess-form > .ghost { margin-top: 8px; }
+.input-row { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+</style>
+</head>
+<body>
+<div class="phones" id="phones"></div>
+<script type="module">
+import { setWord } from "../../src/card.js";
+import { createCrew } from "../../src/pixels.js";
+import { renderScores } from "../../src/scores-ui.js";
+
+const word = (text) => `<span class="card-word" data-word="${text}"></span>`;
+const label = (text) => `<span class="card-label">${text}</span>`;
+const screens = [
+  {
+    title: "1. Handy vom Imposter (Ben)", note: "eintippen oder einfach laut sagen", leave: "Verlassen", tight: true,
+    panel: `<div class="crew"></div>${label("Imposter erwischt")}${word("Du")}`,
+    below: `<form class="guess-form"><label class="label">Welches Wort war es? Gibt 1 Punkt.</label>
+      <div class="input-row"><input class="input input-name"><button type="button" class="primary">Raten</button></div>
+      <button type="button" class="ghost">Hab's laut gesagt</button></form>`,
+  },
+  {
+    title: "2. Dein Handy als Host", note: "du siehst das Wort und entscheidest", leave: "Raum schließen",
+    panel: `<div class="word-group">${label("Ben hat es laut gesagt")}</div>
+      <div class="word-group">${label("Das Wort war")}${word("Taco")}</div>`,
+    status: "War das richtig?",
+    actions: '<button class="ghost">Falsch</button><button class="primary">Richtig</button>',
+  },
+  {
+    title: "3. Danach bei allen", note: "wie bisher, der Punkt zählt mit", leave: "Raum schließen", tight: true, scores: true,
+    panel: `${label("Ben war der Imposter")}<div class="word-group">${word("Taco")}</div>${label("Wort erraten")}`,
+    actions: '<button class="ghost">Zur Lobby</button><button class="primary">Nächste Runde</button>',
+  },
+];
+const scores = [
+  { name: "Du", points: 4, gain: 1 }, { name: "Ben", points: 3, gain: 1 },
+  { name: "Anna", points: 2, gain: 1 }, { name: "Alex", points: 1, gain: 0 },
+];
+
+await Promise.all(["400 20px Gabarito", "700 20px Gabarito", "900 20px Gabarito", '400 20px "Jersey 15"']
+  .map((font) => document.fonts.load(font)));
+for (const s of screens) {
+  const figure = document.createElement("figure");
+  figure.innerHTML = `<figcaption>${s.title}<small>${s.note}</small></figcaption>
+<div class="phone"><div class="app"><section class="screen ${s.tight ? "is-tight" : ""} ${s.scores ? "with-scores" : ""}">
+  <header class="topbar"><button class="ghost small">${s.leave}</button><span class="meta">Raum 4827, 4 Spieler</span></header>
+  <div class="round"><div class="round-main"><span>Runde</span><span class="round-number">5</span></div>
+    <div class="starter"><span class="label">Beginnt</span><strong>Anna</strong></div></div>
+  <div class="panel solution">${s.panel}</div>
+  ${s.below ?? ""}
+  ${s.scores ? '<ul class="players scores"></ul>' : ""}
+  <p class="lobby-status">${s.status ?? ""}</p>
+  <div class="actions">${s.actions ?? ""}</div>
+</section></div></div>`;
+  document.getElementById("phones").append(figure);
+  figure.querySelector(".crew")?.replaceChildren(...createCrew(4, 2));
+  if (s.scores) renderScores(figure.querySelector(".scores"), scores);
+  for (const target of figure.querySelectorAll("[data-word]")) setWord(target, target.dataset.word);
+}
+</script>
+</body>
+</html>

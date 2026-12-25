@@ -33,7 +33,8 @@ Mehr Grund für "noch eine Runde", ohne dass jemand etwas benutzen muss, das er 
 
 - Nur mit Punkten und nur, wenn der Imposter enttarnt wurde. Er tippt das Wort auf seinem Handy ein, alle sehen den Tipp.
 - Treffer erkennt die App selbst (Groß- und Kleinschreibung egal). Sonst entscheidet der Host, ob es zählt, zum Beispiel bei Tippfehlern.
-- Wer nicht tippen will, lässt es. Der Host zeigt dann einfach das Wort, ohne Zusatzpunkt.
+- Wer nicht tippen will, sagt es laut und tippt danach auf "Hab's laut gesagt" (seit 25.12.2026). Der Host sieht das Wort und tippt auf "Richtig" oder "Falsch". In der Datenbank steht dann der feste Text "laut gesagt", die Regeln bleiben gleich.
+- Wer gar nicht raten will, lässt es. Der Host zeigt dann einfach das Wort, ohne Zusatzpunkt.
 
 ## Umsetzung in Schritten
 
@@ -42,7 +43,3 @@ Stand 22.12.2026: Alle drei Schritte sind gebaut, die Regeln sind veröffentlich
 1. Reihenfolge, ohne Änderung an den Regeln.
 2. Schalter und Punktestand. Neue Felder in `database.rules.json`: Die Regeln müssen veröffentlicht sein, bevor die neue Version live geht.
 3. Raten in der App.
-
-## Für später, falls es jemand braucht
-
-- Knopf "Ich sag's laut" für den Imposter: Er rät mündlich, der Host tippt danach auf "Richtig" oder "Falsch", und der Zusatzpunkt zählt trotzdem.

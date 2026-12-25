@@ -1,6 +1,6 @@
 // Steuert den Online-Modus: verbindet Firebase (sync.js), Raum-Logik (room.js) und Screens.
 import { createRound, MIN_PLAYERS, roleFor, turnFor } from "./game.js";
-import { isRightGuess, MAX_GUESS_LENGTH, rankPlayers, roundGains } from "./points.js";
+import { MAX_GUESS_LENGTH, rankPlayers, readGuess, roundGains, SPOKEN_GUESS } from "./points.js";
 import { buildRoomUrl, isOnlineCode } from "./invite.js";
 import {
   ballotId, createRoster, nextGame, normalizeName, playerList, resultFor, roundSettings, tallyVotes,
@@ -46,6 +46,10 @@ const HOST_ACTIONS = {
   judging: [
     { id: "rejectGuess", label: "Zählt nicht" },
     { id: "acceptGuess", label: "Zählt", primary: true },
+  ],
+  judgingSpoken: [
+    { id: "rejectGuess", label: "Falsch" },
+    { id: "acceptGuess", label: "Richtig", primary: true },
   ],
   word: [
     { id: "toLobby", label: "Zur Lobby" },
@@ -96,6 +100,7 @@ export function createOnline({
     onSelectVote: selectVote,
     onLockVote: lockVote,
     onGuess: submitGuess,
+    onSpokenGuess: () => submitGuess(SPOKEN_GUESS),
   });
 
   /** Firebase wird erst hier geladen, also nur, wenn jemand wirklich online spielt. */
@@ -280,7 +285,7 @@ export function createOnline({
     const text = canGuess && guess?.round === game.round ? guess.text : null;
     return {
       round, imposterUid, result, canGuess,
-      guess: text && { text, isRight: isRightGuess(text, round.word) },
+      guess: text && readGuess(text, round.word),
     };
   }
 
@@ -292,6 +297,7 @@ export function createOnline({
     if (!tally) return null; // Ohne die Stimmen gaebe es falsche Punkte.
     if (!canGuess) return "imposter";
     if (!guess) return "guessing";
+    if (guess.isSpoken) return "judgingSpoken";
     return guess.isRight ? "imposter" : "judging";
   }
 
@@ -409,7 +415,7 @@ export function createOnline({
     if (phase === "voting") return `${lockedCount(session)} von ${Object.keys(roster).length} eingeloggt`;
     if (phase === "imposter" && canGuess) {
       if (guess?.isRight) return "Treffer!";
-      if (guess) return isHost ? "Zählt der Tipp?" : `${hostName} entscheidet, ob das zählt.`;
+      if (guess) return isHost ? (guess.isSpoken ? "War das richtig?" : "Zählt der Tipp?") : `${hostName} entscheidet, ob das zählt.`;
       return imposterUid === session.sync.uid ? null : `${roster[imposterUid].name} darf jetzt raten.`;
     }
     if (phase === "imposter") {

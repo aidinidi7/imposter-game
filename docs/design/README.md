@@ -9,6 +9,8 @@ Ersatz, falls das nicht gefällt: **Spielkarton in Petrol**.
 | `farbkombis.html` | Handheld in acht Farben und Spielkarton in vier Farben, zum Umschalten |
 | `punkte.html` | Entwurf für Punkte und Raten im Online-Raum (inzwischen umgesetzt), nutzt die echte `style.css` (über `serve.py` öffnen) |
 | `ueberspringen.html` | Vier Plätze für den Knopf zum Überspringen im Online-Raum (eingebaut ist C), nutzt die echte `style.css` (über `serve.py` öffnen) |
+| `laut-raten.html` | Entwurf für laut gesagte Tipps im Online-Raum (inzwischen umgesetzt), nutzt die echte `style.css` (über `serve.py` öffnen) |
+| `eingabefeld.html` | Drei Varianten für das Eingabefeld beim Raten (eingebaut ist A ohne "1 Punkt"), nutzt die echte `style.css` (über `serve.py` öffnen) |
 | `farben.css` | Die acht Handheld-Farben, fertig zum Kopieren in `style.css` |
 
 `entwuerfe.html` und `farbkombis.html` einfach per Doppelklick im Browser öffnen. Sie laden ihre Schriften von Google Fonts, brauchen also Internet. Die Karte lässt sich in jedem Entwurf gedrückt halten.
